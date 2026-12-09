@@ -195,6 +195,45 @@ For Roshan talking to camera while walking (tours, festival or venue pitches, "w
   background video, then the neon word, then the matted host. Word timings come from the sherpa-onnx transcript
   (`scripts/reels/transcribe.py`). The reel frame and captions come from `src/reels/Reel.tsx`.
 
+### C. Kinetic-colour talking head (`docs/reference-styles/kinetic-color-agent-reel/`)
+For a single presenter talking straight to camera with no B-roll: agent, salon, venue or business pitches, or
+Roshan's "story in 30 seconds".
+- **Footage**: 4–6 shots of the same presenter in different spots, each with a slow push (1.00 → 1.08). Clean,
+  bright, natural grade. No music: the voice is loud and compressed (about −13 LUFS, LRA under 2).
+- **Almost every word appears on screen**, in two kinds:
+  - **Connectors**: thin white italic (Inter Tight Light Italic 300, about 42 px), appearing exactly on each spoken
+    word, scattered with wide gaps, swapping into the same slot.
+  - **Hero words**: one stressed word per phrase, very heavy grotesk (Inter Tight Black 900, −4 % tracking, about
+    120–190 px), lowercase for verbs and CAPS for nouns.
+- **Two zones**: top (12–20 %, behind the head) and chest (45–60 %, across the torso). Hero words sit **behind the
+  matted presenter** in both zones. At most 2 heroes on screen, alternating zones.
+- **A new colour each beat**:
+  - Glowing neon for energy and positive words: yellow #FBFD18, purple #CD1FFC, green #2BBF18, blue #4F87FD.
+  - Flat deep colours for weight: red #FE181A for negation, crimson #A8142E, maroon #5A0727, indigo #321468,
+    charcoal.
+  - Punch words are **one colour per letter** or a **gradient across the letters** (indigo → amber).
+  - If the client has brand colours, keep this rhythm but draw the palette from their colours plus one or two
+    contrasts.
+- **Motion**:
+  - In: blur 18 → 0, scale 1.08 → 1, 4 frames, on the word.
+  - Out: a sideways motion-blur slide plus a fade, 3–4 frames.
+  - Negation: a white strike-through slash draws across.
+  - Numbers: they roll through wrong digits (6 → 8 → 9) before they settle.
+- **Graphics**:
+  - **Photo cards** with a white dashed border and rounded corners, about 40 % wide, beside the chest. They pop in
+    as 1 white frame, then the photo; the variant is a thin white line that opens into the card.
+  - An **avatar card** (blue tile with a black silhouette) for people we don't show.
+  - **Dark glass checklist pills** with red ✖ icons that stack per spoken item, then a **3D green check button**
+    flies in from the left and pushes them out ("just done").
+- **Transitions**, only between shots:
+  - a silhouette flash to open (the presenter's matte filled white for 3 frames);
+  - a horizontal whip smear;
+  - a defocus cut;
+  - a warm light leak into a cream flash.
+  - Small pops and whooshes on each one. Text changes are the "cuts" inside a shot.
+- **Ending**: it ends on the last spoken words (for example a small white "Let's talk"). No end card, logo strip or
+  watermark unless the client asks.
+
 ## Mid-video subscribe card (the only CTA for now)
 - Placed right after the first emotional peak (~45–55 % into the video).
 - Hard cut from the peak to a dark background; a clean card shows the channel's real

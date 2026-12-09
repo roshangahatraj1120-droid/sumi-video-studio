@@ -21,14 +21,22 @@ import { loadFont } from "@remotion/fonts";
 //  - thin italic connectors on every spoken word; cards, service pills, gold check button
 //  - Christmas: fairy-light garland + hanging baubles, two-layer snow (behind/in front of her), sparkle bursts.
 
-loadFont({ family: "InterTight", url: staticFile("fonts/InterTight900.woff2"), weight: "900" });
+loadFont({
+  family: "InterTight",
+  url: staticFile("fonts/InterTight900.woff2"),
+  weight: "900",
+});
 loadFont({
   family: "InterTightLI",
   url: staticFile("fonts/InterTight300Italic.woff2"),
   weight: "300",
   style: "italic",
 });
-loadFont({ family: "Cinzel", url: staticFile("fonts/Cinzel.woff2"), weight: "400 900" });
+loadFont({
+  family: "Cinzel",
+  url: staticFile("fonts/Cinzel.woff2"),
+  weight: "400 900",
+});
 loadFont({
   family: "PlayfairItalic",
   url: staticFile("fonts/PlayfairDisplay-Italic.woff2"),
@@ -46,10 +54,19 @@ const GOLD_L = "#F3D98B";
 const INK = "#0B0906";
 
 // ---------- end-card details (filled in from the owner) ----------
-export const END_LINES: string[] = ["CALL (234) 288-2373", "926 E Tallmadge Ave, Akron, OH 44310"];
+export const END_LINES: string[] = [
+  "CALL (234) 288-2373",
+  "926 E Tallmadge Ave, Akron, OH 44310",
+];
 
 // ---------- timeline ----------
-type Seg = { k: "A" | "B" | "E"; s: number; e: number; src?: string; from?: number };
+type Seg = {
+  k: "A" | "B" | "E";
+  s: number;
+  e: number;
+  src?: string;
+  from?: number;
+};
 const SEGS: Seg[] = [
   { k: "A", s: 0, e: 11.55 },
   { k: "B", s: 11.55, e: 12.36, src: "b_hair1" },
@@ -92,7 +109,12 @@ type Hero = {
   sparkle?: boolean;
   dy?: number;
 };
-type Conn = { s: number; e: number; words: [number, string][]; zone: "T" | "C" | "B" };
+type Conn = {
+  s: number;
+  e: number;
+  words: [number, string][];
+  zone: "T" | "C" | "B";
+};
 
 const HEROES: Hero[] = [
   { s: 0.73, e: 1.6, text: "AKRON", zone: "T", size: 200, sparkle: true },
@@ -100,7 +122,15 @@ const HEROES: Hero[] = [
   { s: 2.17, e: 2.95, text: "CHRISTMAS?", zone: "T", size: 140, sparkle: true },
   { s: 4.33, e: 5.8, text: "something", zone: "T", size: 150 },
   { s: 4.65, e: 5.8, text: "SPECIAL", zone: "C", size: 170, sparkle: true },
-  { s: 6.49, e: 7.65, text: "SUMEES", zone: "T", size: 190, sparkle: true, dy: -55 },
+  {
+    s: 6.49,
+    e: 7.65,
+    text: "SUMEES",
+    zone: "T",
+    size: 190,
+    sparkle: true,
+    dy: -55,
+  },
   { s: 8.25, e: 10.62, text: "EXCLUSIVE", zone: "T", size: 150 },
   {
     s: 8.73,
@@ -128,10 +158,25 @@ const HEROES: Hero[] = [
   { s: 19.8, e: 21.3, text: "BEST", zone: "C", size: 220, sparkle: true },
   { s: 20.44, e: 21.3, text: "HOLIDAY", zone: "T", size: 180 },
   { s: 21.8, e: 22.62, text: "WAIT", zone: "C", size: 220 },
-  { s: 23.37, e: 24.05, text: "LAST MINUTE", zone: "T", size: 130, strike: 23.75 },
+  {
+    s: 23.37,
+    e: 24.05,
+    text: "LAST MINUTE",
+    zone: "T",
+    size: 130,
+    strike: 23.75,
+  },
   { s: 24.09, e: 25.35, text: "TREAT", zone: "C", size: 210, sparkle: true },
   { s: 25.37, e: 25.75, text: "CHRISTMAS", zone: "T", size: 150 },
-  { s: 26.17, e: 27.72, text: "SUMEES", zone: "T", size: 190, sparkle: true, dy: -55 },
+  {
+    s: 26.17,
+    e: 27.72,
+    text: "SUMEES",
+    zone: "T",
+    size: 190,
+    sparkle: true,
+    dy: -55,
+  },
   { s: 27.37, e: 27.75, text: "NOW", zone: "C", size: 220 },
   { s: 27.77, e: 29.0, text: "MERRY", zone: "C", size: 210, sparkle: true },
   { s: 28.01, e: 29.0, text: "CHRISTMAS", zone: "T", size: 150, sparkle: true },
@@ -352,8 +397,28 @@ const CARDS: CardT[] = [
   { s: 4.6, e: 5.8, kind: "gift", x: 700, y: 760, w: 300, h: 300, rot: 6 },
   { s: 6.49, e: 7.65, kind: "logo", x: 650, y: 700, w: 360, h: 410, rot: 5 },
   { s: 9.29, e: 10.62, kind: "tag", x: 60, y: 760, w: 330, h: 200, rot: -8 },
-  { s: 19.8, e: 21.3, kind: "photo", img: "sumees/card_hair.jpg", x: 700, y: 720, w: 320, h: 430, rot: 5 },
-  { s: 24.09, e: 25.75, kind: "photo", img: "sumees/card_nails.jpg", x: 60, y: 720, w: 320, h: 430, rot: -5 },
+  {
+    s: 19.8,
+    e: 21.3,
+    kind: "photo",
+    img: "sumees/card_hair.jpg",
+    x: 700,
+    y: 720,
+    w: 320,
+    h: 430,
+    rot: 5,
+  },
+  {
+    s: 24.09,
+    e: 25.75,
+    kind: "photo",
+    img: "sumees/card_nails.jpg",
+    x: 60,
+    y: 720,
+    w: 320,
+    h: 430,
+    rot: -5,
+  },
 ];
 
 const PILLS = ["Hair", "Nails", "Lashes", "Waxing", "Threading", "Brows"];
@@ -370,7 +435,8 @@ const BURSTS: { t: number; x: number; y: number; n: number }[] = [
 ];
 
 // ---------- helpers ----------
-const segAt = (t: number) => SEGS.find((s) => t >= s.s && t < s.e) ?? SEGS[SEGS.length - 1];
+const segAt = (t: number) =>
+  SEGS.find((s) => t >= s.s && t < s.e) ?? SEGS[SEGS.length - 1];
 const clamp = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 const goldFill = (sheen: number): React.CSSProperties => ({
@@ -395,8 +461,14 @@ const inkFill = (sheen: number): React.CSSProperties => ({
 });
 
 const inOut = (fr: number, s: number, e: number, dir = 1) => {
-  const a = interpolate(fr, [f(s) - 1, f(s) + 4], [0, 1], { ...clamp, easing: Easing.out(Easing.cubic) });
-  const o = interpolate(fr, [f(e) - 4, f(e)], [0, 1], { ...clamp, easing: Easing.in(Easing.quad) });
+  const a = interpolate(fr, [f(s) - 1, f(s) + 4], [0, 1], {
+    ...clamp,
+    easing: Easing.out(Easing.cubic),
+  });
+  const o = interpolate(fr, [f(e) - 4, f(e)], [0, 1], {
+    ...clamp,
+    easing: Easing.in(Easing.quad),
+  });
   return {
     opacity: a * (1 - o),
     blur: (1 - a) * 18 + o * 14,
@@ -407,9 +479,23 @@ const inOut = (fr: number, s: number, e: number, dir = 1) => {
 
 // zone y-centres: T behind head (head top ~620-700), C on the jacket, B lower body / B-roll lower third
 const zoneY = (zone: "T" | "C" | "B", isB: boolean) =>
-  isB ? (zone === "T" ? 520 : zone === "C" ? 1330 : 1180) : zone === "T" ? 625 : zone === "C" ? 1270 : 1470;
+  isB
+    ? zone === "T"
+      ? 520
+      : zone === "C"
+        ? 1330
+        : 1180
+    : zone === "T"
+      ? 625
+      : zone === "C"
+        ? 1270
+        : 1470;
 
-const HeroEl: React.FC<{ h: Hero; fr: number; isB: boolean }> = ({ h, fr, isB }) => {
+const HeroEl: React.FC<{ h: Hero; fr: number; isB: boolean }> = ({
+  h,
+  fr,
+  isB,
+}) => {
   const io = inOut(fr, h.s, h.e, h.zone === "T" ? -1 : 1);
   const sheen = interpolate(fr, [f(h.s), f(h.e)], [-15, 125]);
   let txt = h.text;
@@ -419,7 +505,9 @@ const HeroEl: React.FC<{ h: Hero; fr: number; isB: boolean }> = ({ h, fr, isB })
   }
   const cy = zoneY(h.zone, isB) + (h.dy ?? 0);
   const strikeP =
-    h.strike !== undefined ? interpolate(fr, [f(h.strike), f(h.strike) + 5], [0, 1], clamp) : 0;
+    h.strike !== undefined
+      ? interpolate(fr, [f(h.strike), f(h.strike) + 5], [0, 1], clamp)
+      : 0;
   return (
     <div
       style={{
@@ -439,8 +527,16 @@ const HeroEl: React.FC<{ h: Hero; fr: number; isB: boolean }> = ({ h, fr, isB })
         transform: `translateX(${io.dx}px) scale(${io.scale})`,
       }}
     >
-      <span style={{ position: "relative", display: "inline-block", padding: "0 0.06em" }}>
-        <span style={h.zone === "T" && !isB ? inkFill(sheen) : goldFill(sheen)}>{txt}</span>
+      <span
+        style={{
+          position: "relative",
+          display: "inline-block",
+          padding: "0 0.06em",
+        }}
+      >
+        <span style={h.zone === "T" && !isB ? inkFill(sheen) : goldFill(sheen)}>
+          {txt}
+        </span>
         {h.strike !== undefined && strikeP > 0 && (
           <span
             style={{
@@ -461,8 +557,13 @@ const HeroEl: React.FC<{ h: Hero; fr: number; isB: boolean }> = ({ h, fr, isB })
   );
 };
 
-const ConnEl: React.FC<{ c: Conn; fr: number; isB: boolean }> = ({ c, fr, isB }) => {
-  const cy = zoneY(c.zone, isB) + (c.zone === "T" ? -150 : c.zone === "C" ? -150 : 0);
+const ConnEl: React.FC<{ c: Conn; fr: number; isB: boolean }> = ({
+  c,
+  fr,
+  isB,
+}) => {
+  const cy =
+    zoneY(c.zone, isB) + (c.zone === "T" ? -150 : c.zone === "C" ? -150 : 0);
   const out = interpolate(fr, [f(c.e) - 4, f(c.e)], [0, 1], clamp);
   const light = isB || c.zone !== "T";
   // show only the last 3 words, like the reference's slot-swapping
@@ -511,7 +612,13 @@ const ConnEl: React.FC<{ c: Conn; fr: number; isB: boolean }> = ({ c, fr, isB })
 };
 
 // 4-point star sparkle
-const Star: React.FC<{ x: number; y: number; s: number; o: number; rot?: number }> = ({ x, y, s, o, rot = 0 }) => (
+const Star: React.FC<{
+  x: number;
+  y: number;
+  s: number;
+  o: number;
+  rot?: number;
+}> = ({ x, y, s, o, rot = 0 }) => (
   <svg
     width={s}
     height={s}
@@ -526,11 +633,20 @@ const Star: React.FC<{ x: number; y: number; s: number; o: number; rot?: number 
       overflow: "visible",
     }}
   >
-    <path d="M0 -10 C1 -2 2 -1 10 0 C2 1 1 2 0 10 C-1 2 -2 1 -10 0 C-2 -1 -1 -2 0 -10Z" fill="#FFF6D6" />
+    <path
+      d="M0 -10 C1 -2 2 -1 10 0 C2 1 1 2 0 10 C-1 2 -2 1 -10 0 C-2 -1 -1 -2 0 -10Z"
+      fill="#FFF6D6"
+    />
   </svg>
 );
 
-const Burst: React.FC<{ t: number; x: number; y: number; n: number; fr: number }> = ({ t, x, y, n, fr }) => {
+const Burst: React.FC<{
+  t: number;
+  x: number;
+  y: number;
+  n: number;
+  fr: number;
+}> = ({ t, x, y, n, fr }) => {
   const d = fr - f(t);
   if (d < 0 || d > 28) return null;
   return (
@@ -544,13 +660,26 @@ const Burst: React.FC<{ t: number; x: number; y: number; n: number; fr: number }
         const py = y + Math.sin(ang) * dist * 0.8 + d * d * 0.18;
         const s = 14 + random(`bz${t}${i}`) * 34;
         const tw = 0.6 + 0.4 * Math.sin(d * 1.3 + i);
-        return <Star key={i} x={px} y={py} s={s * (1 - k * 0.5)} o={(1 - k) * tw} rot={d * 6 + i * 20} />;
+        return (
+          <Star
+            key={i}
+            x={px}
+            y={py}
+            s={s * (1 - k * 0.5)}
+            o={(1 - k) * tw}
+            rot={d * 6 + i * 20}
+          />
+        );
       })}
     </>
   );
 };
 
-const HeroSparkles: React.FC<{ h: Hero; fr: number; isB: boolean }> = ({ h, fr, isB }) => {
+const HeroSparkles: React.FC<{ h: Hero; fr: number; isB: boolean }> = ({
+  h,
+  fr,
+  isB,
+}) => {
   const d = fr - f(h.s);
   if (d < 0 || d > 20) return null;
   const cy = zoneY(h.zone, isB);
@@ -571,15 +700,24 @@ const HeroSparkles: React.FC<{ h: Hero; fr: number; isB: boolean }> = ({ h, fr, 
 };
 
 // snow: layer "back" sits behind her (between plate and matte), "front" in front of everything
-const Snow: React.FC<{ fr: number; layer: "back" | "front"; n: number }> = ({ fr, layer, n }) => (
+const Snow: React.FC<{ fr: number; layer: "back" | "front"; n: number }> = ({
+  fr,
+  layer,
+  n,
+}) => (
   <AbsoluteFill style={{ pointerEvents: "none" }}>
     {new Array(n).fill(0).map((_, i) => {
       const key = `${layer}${i}`;
       const big = layer === "front";
       const sp = (big ? 2.6 : 1.4) + random(`sp${key}`) * (big ? 3.2 : 1.6);
       const s = big ? 7 + random(`s${key}`) * 16 : 3 + random(`s${key}`) * 7;
-      const x = random(`x${key}`) * 1140 - 30 + Math.sin((fr + i * 37) / (28 + random(`w${key}`) * 20)) * (big ? 40 : 20);
-      const y = ((((random(`y${key}`) * 2100 + fr * sp) % 2100) + 2100) % 2100) - 90;
+      const x =
+        random(`x${key}`) * 1140 -
+        30 +
+        Math.sin((fr + i * 37) / (28 + random(`w${key}`) * 20)) *
+          (big ? 40 : 20);
+      const y =
+        ((((random(`y${key}`) * 2100 + fr * sp) % 2100) + 2100) % 2100) - 90;
       const gold = random(`g${key}`) < 0.3;
       return (
         <div
@@ -596,7 +734,9 @@ const Snow: React.FC<{ fr: number; layer: "back" | "front"; n: number }> = ({ fr
               : "radial-gradient(circle, #FFFFFF 0%, rgba(255,255,255,0.85) 45%, rgba(255,255,255,0) 100%)",
             opacity: (big ? 0.75 : 0.85) * (0.55 + 0.45 * random(`o${key}`)),
             filter: big && s > 16 ? `blur(${(s - 14) * 0.25}px)` : undefined,
-            boxShadow: gold ? "0 0 10px rgba(212,175,55,0.8)" : "0 0 6px rgba(255,255,255,0.6)",
+            boxShadow: gold
+              ? "0 0 10px rgba(212,175,55,0.8)"
+              : "0 0 6px rgba(255,255,255,0.6)",
           }}
         />
       );
@@ -604,113 +744,94 @@ const Snow: React.FC<{ fr: number; layer: "back" | "front"; n: number }> = ({ fr
   </AbsoluteFill>
 );
 
-// fairy-light garland across the top + hanging baubles
-const garY = (x: number) => 58 + 95 * Math.sin((Math.PI * (x + 40)) / 1160);
-const Bauble: React.FC<{ x: number; len: number; r: number; tone: "gold" | "black"; fr: number; i: number }> = ({
-  x,
-  len,
-  r,
-  tone,
-  fr,
-  i,
-}) => {
-  const top = garY(x);
-  const sw = Math.sin(fr / 26 + i * 1.7) * 5;
-  const glint = 0.5 + 0.5 * Math.sin(fr / 9 + i * 2);
-  return (
-    <div
-      style={{
-        position: "absolute",
-        left: x,
-        top,
-        width: 0,
-        height: 0,
-        transform: `rotate(${sw}deg)`,
-        transformOrigin: "0 0",
-      }}
-    >
-      <div style={{ position: "absolute", left: -1, top: 0, width: 2, height: len, background: "linear-gradient(#E9CF86,#B8902F)" }} />
-      <div
-        style={{
-          position: "absolute",
-          left: -r * 0.28,
-          top: len - 4,
-          width: r * 0.56,
-          height: r * 0.34,
-          borderRadius: 4,
-          background: "linear-gradient(90deg,#8C6A1E,#F7E3A0,#9C7624)",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          left: -r,
-          top: len + r * 0.25,
-          width: r * 2,
-          height: r * 2,
-          borderRadius: "50%",
-          background:
-            tone === "gold"
-              ? "radial-gradient(circle at 35% 30%, #FFF6D2 0%, #F0CF6C 18%, #C4952F 48%, #7A5410 80%, #3B2806 100%)"
-              : "radial-gradient(circle at 35% 30%, #6b6257 0%, #26211b 22%, #0b0906 62%, #000 100%)",
-          boxShadow:
-            tone === "gold"
-              ? "0 10px 26px rgba(0,0,0,0.45), 0 0 26px rgba(212,175,55,0.45)"
-              : `0 10px 26px rgba(0,0,0,0.5), inset 0 0 0 3px rgba(212,175,55,0.65)`,
-        }}
-      >
-        {tone === "black" && (
-          <div
-            style={{
-              position: "absolute",
-              left: "8%",
-              right: "8%",
-              top: "44%",
-              height: "12%",
-              background: "linear-gradient(90deg,#8C6A1E,#F7E3A0,#9C7624)",
-              borderRadius: 4,
-            }}
-          />
-        )}
-      </div>
-      <Star x={-r * 0.35} y={len + r * 0.25 + r * 0.6} s={r * 1.2 * glint} o={glint} rot={fr * 2} />
-    </div>
-  );
-};
-const Garland: React.FC<{ fr: number }> = ({ fr }) => {
-  const pts: string[] = [];
-  for (let x = -40; x <= 1120; x += 20) pts.push(`${x},${garY(x).toFixed(1)}`);
-  const bulbs = [];
-  for (let i = 0; i < 17; i++) {
-    const x = -10 + i * 68;
-    const tw = 0.55 + 0.45 * Math.sin(fr / 7 + i * 1.9 + Math.sin(i) * 3);
-    bulbs.push(
-      <div
-        key={i}
-        style={{
-          position: "absolute",
-          left: x - 9,
-          top: garY(x) - 2,
-          width: 18,
-          height: 26,
-          borderRadius: "50% 50% 45% 45%",
-          background: `radial-gradient(circle at 50% 40%, #FFFBEA 0%, #FFE39A 35%, #E8B640 75%)`,
-          opacity: 0.55 + 0.45 * tw,
-          boxShadow: `0 0 ${14 + 22 * tw}px rgba(255,214,120,${0.55 + 0.4 * tw}), 0 0 ${50 * tw}px rgba(212,175,55,${0.45 * tw})`,
-        }}
-      />,
-    );
-  }
+// owner-supplied Christmas elements: pine branch with baubles (top-right) + ribbon & pinecones (bottom-left)
+const BRANCH = { w: 969, h: 1920, show: 480 };
+const BRANCH_GLINTS: [number, number][] = [
+  [470, 180],
+  [755, 450],
+  [700, 800],
+  [520, 1330],
+  [815, 1245],
+  [565, 1580],
+];
+const XmasFrame: React.FC<{
+  fr: number;
+  endCard: boolean;
+  part: "branch" | "ribbon";
+}> = ({ fr, endCard, part }) => {
+  const enter = spring({
+    frame: fr - 1,
+    fps: FPS,
+    config: { damping: 14, mass: 0.9 },
+  });
+  const enterR = spring({
+    frame: fr - 5,
+    fps: FPS,
+    config: { damping: 14, mass: 0.9 },
+  });
+  const sb = BRANCH.show / BRANCH.w;
+  const bh = BRANCH.h * sb;
+  const sway = Math.sin(fr / 42) * 1.3 + Math.sin(fr / 17) * 0.35;
+  const breathe = 1 + Math.sin(fr / 55) * 0.012;
+  const endShift = endCard
+    ? interpolate(fr, [f(END_AT), f(END_AT) + 12], [0, 1], clamp)
+    : 0;
+  const rw = 480;
+  const rs = rw / 668;
+  const rsway = Math.sin(fr / 48 + 1.2) * 1.1;
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
-      <svg width={1080} height={300} style={{ position: "absolute", left: 0, top: 0 }}>
-        <polyline points={pts.join(" ")} fill="none" stroke="#2b2416" strokeWidth={3} />
-      </svg>
-      {bulbs}
-      <Bauble x={95} len={150} r={46} tone="gold" fr={fr} i={0} />
-      <Bauble x={215} len={60} r={34} tone="black" fr={fr} i={1} />
-      <Bauble x={880} len={70} r={36} tone="black" fr={fr} i={2} />
-      <Bauble x={990} len={160} r={48} tone="gold" fr={fr} i={3} />
+      {part === "branch" && (
+        <div
+          style={{
+            position: "absolute",
+            right: -70 - endShift * 150,
+            top: -34,
+            width: BRANCH.show,
+            height: bh,
+            transformOrigin: "100% 0%",
+            transform: `translate(${(1 - enter) * 340}px, ${(1 - enter) * -220}px) rotate(${(1 - enter) * 14 + sway}deg) scale(${breathe})`,
+            filter: "drop-shadow(-10px 16px 22px rgba(0,0,0,0.45))",
+          }}
+        >
+          <Img
+            src={staticFile("sumees/branch.png")}
+            style={{ width: "100%", height: "100%" }}
+          />
+          {BRANCH_GLINTS.map(([x, y], i) => {
+            const tw = Math.max(0, Math.sin(fr / 11 + i * 2.3));
+            return (
+              <Star
+                key={i}
+                x={x * sb}
+                y={y * sb}
+                s={14 + 26 * tw * tw}
+                o={tw}
+                rot={fr * 3 + i * 30}
+              />
+            );
+          })}
+        </div>
+      )}
+      {part === "ribbon" && (
+        <div
+          style={{
+            position: "absolute",
+            left: -70,
+            bottom: -30,
+            width: rw,
+            height: 632 * rs,
+            transformOrigin: "0% 100%",
+            transform: `translate(${(1 - enterR) * -160 - endShift * 20}px, ${(1 - enterR) * 420 + endShift * 70}px) rotate(${(1 - enterR) * -10 + rsway}deg) scale(${1 + Math.sin(fr / 60 + 2) * 0.01})`,
+            filter: "drop-shadow(8px -6px 20px rgba(0,0,0,0.45))",
+          }}
+        >
+          <Img
+            src={staticFile("sumees/ribbon.png")}
+            style={{ width: "100%", height: "100%" }}
+          />
+        </div>
+      )}
     </AbsoluteFill>
   );
 };
@@ -724,17 +845,51 @@ const GiftBox: React.FC = () => (
         <stop offset="1" stopColor="#9C7624" />
       </linearGradient>
     </defs>
-    <rect x="30" y="80" width="140" height="105" rx="8" fill="#0b0906" stroke="url(#gg)" strokeWidth="3" />
-    <rect x="22" y="58" width="156" height="32" rx="6" fill="#16120c" stroke="url(#gg)" strokeWidth="3" />
+    <rect
+      x="30"
+      y="80"
+      width="140"
+      height="105"
+      rx="8"
+      fill="#0b0906"
+      stroke="url(#gg)"
+      strokeWidth="3"
+    />
+    <rect
+      x="22"
+      y="58"
+      width="156"
+      height="32"
+      rx="6"
+      fill="#16120c"
+      stroke="url(#gg)"
+      strokeWidth="3"
+    />
     <rect x="90" y="58" width="20" height="127" fill="url(#gg)" />
-    <path d="M100 58 C70 20 40 35 62 56 Z" fill="none" stroke="url(#gg)" strokeWidth="9" strokeLinejoin="round" />
-    <path d="M100 58 C130 20 160 35 138 56 Z" fill="none" stroke="url(#gg)" strokeWidth="9" strokeLinejoin="round" />
+    <path
+      d="M100 58 C70 20 40 35 62 56 Z"
+      fill="none"
+      stroke="url(#gg)"
+      strokeWidth="9"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M100 58 C130 20 160 35 138 56 Z"
+      fill="none"
+      stroke="url(#gg)"
+      strokeWidth="9"
+      strokeLinejoin="round"
+    />
   </svg>
 );
 
 const Card: React.FC<{ c: CardT; fr: number }> = ({ c, fr }) => {
   const d = fr - f(c.s);
-  const p = spring({ frame: d - 1, fps: FPS, config: { damping: 12, mass: 0.6 } });
+  const p = spring({
+    frame: d - 1,
+    fps: FPS,
+    config: { damping: 12, mass: 0.6 },
+  });
   const out = interpolate(fr, [f(c.e) - 5, f(c.e)], [0, 1], clamp);
   const flashFrame = d === 0;
   const dashed = c.kind === "photo";
@@ -752,7 +907,14 @@ const Card: React.FC<{ c: CardT; fr: number }> = ({ c, fr }) => {
       }}
     >
       {flashFrame ? (
-        <div style={{ position: "absolute", inset: 0, borderRadius: 22, background: "#FFF3D6" }} />
+        <div
+          style={{
+            position: "absolute",
+            inset: 0,
+            borderRadius: 22,
+            background: "#FFF3D6",
+          }}
+        />
       ) : (
         <div
           style={{
@@ -764,15 +926,22 @@ const Card: React.FC<{ c: CardT; fr: number }> = ({ c, fr }) => {
               c.kind === "photo"
                 ? "#000"
                 : "radial-gradient(circle at 50% 35%, #2a2115 0%, #0d0a06 70%, #050403 100%)",
-            boxShadow: "0 0 0 3px rgba(212,175,55,0.9), 0 0 34px rgba(212,175,55,0.55), 0 24px 46px rgba(0,0,0,0.55)",
+            boxShadow:
+              "0 0 0 3px rgba(212,175,55,0.9), 0 0 34px rgba(212,175,55,0.55), 0 24px 46px rgba(0,0,0,0.55)",
             padding: c.kind === "photo" ? 0 : c.kind === "logo" ? 22 : 24,
           }}
         >
           {c.kind === "photo" && (
-            <Img src={staticFile(c.img!)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+            <Img
+              src={staticFile(c.img!)}
+              style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            />
           )}
           {c.kind === "logo" && (
-            <Img src={staticFile("sumees/logo.png")} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+            <Img
+              src={staticFile("sumees/logo.png")}
+              style={{ width: "100%", height: "100%", objectFit: "contain" }}
+            />
           )}
           {c.kind === "gift" && <GiftBox />}
           {c.kind === "tag" && (
@@ -785,10 +954,27 @@ const Card: React.FC<{ c: CardT; fr: number }> = ({ c, fr }) => {
                 justifyContent: "center",
               }}
             >
-              <div style={{ fontFamily: "InterTight", fontWeight: 900, fontSize: 96, lineHeight: 1, ...goldFill(interpolate(d, [0, 30], [-10, 120])) }}>
+              <div
+                style={{
+                  fontFamily: "InterTight",
+                  fontWeight: 900,
+                  fontSize: 96,
+                  lineHeight: 1,
+                  ...goldFill(interpolate(d, [0, 30], [-10, 120])),
+                }}
+              >
                 10%
               </div>
-              <div style={{ fontFamily: "Cinzel", fontWeight: 700, fontSize: 30, letterSpacing: 8, color: GOLD_L, marginTop: 6 }}>
+              <div
+                style={{
+                  fontFamily: "Cinzel",
+                  fontWeight: 700,
+                  fontSize: 30,
+                  letterSpacing: 8,
+                  color: GOLD_L,
+                  marginTop: 6,
+                }}
+              >
                 OFF
               </div>
             </div>
@@ -811,8 +997,15 @@ const Card: React.FC<{ c: CardT; fr: number }> = ({ c, fr }) => {
 
 const Pills: React.FC<{ fr: number }> = ({ fr }) => {
   if (fr < f(PILL_T0) || fr >= f(PILL_END)) return null;
-  const push = interpolate(fr, [f(CHECK_T), f(CHECK_T) + 6], [0, 1], { ...clamp, easing: Easing.in(Easing.cubic) });
-  const bp = spring({ frame: fr - f(CHECK_T), fps: FPS, config: { damping: 9, mass: 0.6 } });
+  const push = interpolate(fr, [f(CHECK_T), f(CHECK_T) + 6], [0, 1], {
+    ...clamp,
+    easing: Easing.in(Easing.cubic),
+  });
+  const bp = spring({
+    frame: fr - f(CHECK_T),
+    fps: FPS,
+    config: { damping: 9, mass: 0.6 },
+  });
   const bOut = interpolate(fr, [f(PILL_END) - 5, f(PILL_END)], [0, 1], clamp);
   return (
     <>
@@ -831,8 +1024,10 @@ const Pills: React.FC<{ fr: number }> = ({ fr }) => {
               width: 380,
               height: 84,
               borderRadius: 18,
-              background: "linear-gradient(180deg, rgba(40,34,24,0.92), rgba(10,8,5,0.92))",
-              boxShadow: "0 0 0 2px rgba(212,175,55,0.85), 0 10px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,240,200,0.35)",
+              background:
+                "linear-gradient(180deg, rgba(40,34,24,0.92), rgba(10,8,5,0.92))",
+              boxShadow:
+                "0 0 0 2px rgba(212,175,55,0.85), 0 10px 24px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,240,200,0.35)",
               display: "flex",
               alignItems: "center",
               gap: 18,
@@ -847,7 +1042,8 @@ const Pills: React.FC<{ fr: number }> = ({ fr }) => {
                 width: 48,
                 height: 48,
                 borderRadius: 12,
-                background: "linear-gradient(135deg,#FFF0B8,#D4AF37 55%,#8C6A1E)",
+                background:
+                  "linear-gradient(135deg,#FFF0B8,#D4AF37 55%,#8C6A1E)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
@@ -859,7 +1055,17 @@ const Pills: React.FC<{ fr: number }> = ({ fr }) => {
             >
               ✓
             </div>
-            <div style={{ fontFamily: "InterTight", fontWeight: 900, fontSize: 44, color: "#FFF3D6", letterSpacing: -0.5 }}>{p}</div>
+            <div
+              style={{
+                fontFamily: "InterTight",
+                fontWeight: 900,
+                fontSize: 44,
+                color: "#FFF3D6",
+                letterSpacing: -0.5,
+              }}
+            >
+              {p}
+            </div>
           </div>
         );
       })}
@@ -872,7 +1078,8 @@ const Pills: React.FC<{ fr: number }> = ({ fr }) => {
             width: 260,
             height: 260,
             borderRadius: 60,
-            background: "linear-gradient(145deg,#FFF4C8 0%,#F0CF6C 30%,#C4952F 65%,#7A5410 100%)",
+            background:
+              "linear-gradient(145deg,#FFF4C8 0%,#F0CF6C 30%,#C4952F 65%,#7A5410 100%)",
             boxShadow:
               "inset 0 6px 0 rgba(255,255,240,0.65), inset 0 -10px 0 rgba(90,60,10,0.55), 0 24px 50px rgba(0,0,0,0.55), 0 0 50px rgba(212,175,55,0.6)",
             transform: `rotate(${(1 - bp) * -40}deg) scale(${1 - bOut * 0.3})`,
@@ -884,7 +1091,14 @@ const Pills: React.FC<{ fr: number }> = ({ fr }) => {
           }}
         >
           <svg viewBox="0 0 100 100" width="62%" height="62%">
-            <path d="M18 54 L40 76 L84 28" fill="none" stroke={INK} strokeWidth="14" strokeLinecap="round" strokeLinejoin="round" />
+            <path
+              d="M18 54 L40 76 L84 28"
+              fill="none"
+              stroke={INK}
+              strokeWidth="14"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
           </svg>
         </div>
       )}
@@ -933,7 +1147,12 @@ const Broll: React.FC<{ seg: Seg; fr: number }> = ({ seg, fr }) => {
       <OffthreadVideo
         muted
         src={staticFile(`sumees/${seg.src}.mp4`)}
-        style={{ width: "100%", height: "100%", objectFit: "cover", filter: "contrast(1.05) saturate(1.08)" }}
+        style={{
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          filter: "contrast(1.05) saturate(1.08)",
+        }}
       />
     </AbsoluteFill>
   );
@@ -941,14 +1160,29 @@ const Broll: React.FC<{ seg: Seg; fr: number }> = ({ seg, fr }) => {
 
 const EndCard: React.FC<{ fr: number; seg: Seg }> = ({ fr, seg }) => {
   const lf = fr - f(seg.s);
-  const p = spring({ frame: lf - 2, fps: FPS, config: { damping: 11, mass: 0.8 } });
+  const p = spring({
+    frame: lf - 2,
+    fps: FPS,
+    config: { damping: 11, mass: 0.8 },
+  });
   const glow = 0.6 + 0.4 * Math.sin(lf / 9);
   const fade = (a: number) => interpolate(lf, [a, a + 10], [0, 1], clamp);
-  const rise = (a: number) => interpolate(lf, [a, a + 12], [24, 0], { ...clamp, easing: Easing.out(Easing.cubic) });
+  const rise = (a: number) =>
+    interpolate(lf, [a, a + 12], [24, 0], {
+      ...clamp,
+      easing: Easing.out(Easing.cubic),
+    });
   return (
-    <AbsoluteFill style={{ background: "radial-gradient(circle at 50% 34%, #2b2213 0%, #0f0c07 46%, #040302 85%)" }}>
+    <AbsoluteFill
+      style={{
+        background:
+          "radial-gradient(circle at 50% 34%, #2b2213 0%, #0f0c07 46%, #040302 85%)",
+      }}
+    >
       <AbsoluteFill
-        style={{ background: `radial-gradient(circle at 50% 30%, rgba(212,175,55,${0.22 * glow}) 0%, rgba(0,0,0,0) 42%)` }}
+        style={{
+          background: `radial-gradient(circle at 50% 30%, rgba(212,175,55,${0.22 * glow}) 0%, rgba(0,0,0,0) 42%)`,
+        }}
       />
       <Snow fr={fr} layer="back" n={70} />
       <Img
@@ -1067,7 +1301,11 @@ export const SumeesXmas: React.FC = () => {
   const cards = CARDS.filter((c) => fr >= f(c.s) && fr < f(c.e));
   const behind = heroes.filter((h) => isA && h.zone === "T");
   const front = heroes.filter((h) => !(isA && h.zone === "T"));
-  const push = interpolate(fr, [f(seg.s), f(Math.min(seg.e, END_AT + 4))], [1.0, 1.06]);
+  const push = interpolate(
+    fr,
+    [f(seg.s), f(Math.min(seg.e, END_AT + 4))],
+    [1.0, 1.06],
+  );
   const hostFilter = "contrast(1.04) saturate(1.06) brightness(1.02)";
   return (
     <AbsoluteFill style={{ backgroundColor: "#000" }}>
@@ -1076,7 +1314,10 @@ export const SumeesXmas: React.FC = () => {
           <feGaussianBlur stdDeviation={`${tr.hblur} 0`} />
         </filter>
         <filter id="goldsil">
-          <feColorMatrix type="matrix" values="0 0 0 0 0.85  0 0 0 0 0.64  0 0 0 0 0.22  0 0 0 1 0" />
+          <feColorMatrix
+            type="matrix"
+            values="0 0 0 0 0.85  0 0 0 0 0.64  0 0 0 0 0.22  0 0 0 1 0"
+          />
         </filter>
       </svg>
       <AbsoluteFill
@@ -1087,12 +1328,21 @@ export const SumeesXmas: React.FC = () => {
       >
         {isA && (
           <AbsoluteFill style={{ transform: `scale(${push})` }}>
-            <Sequence from={f(seg.s)} durationInFrames={f(seg.e) - f(seg.s)} layout="none">
+            <Sequence
+              from={f(seg.s)}
+              durationInFrames={f(seg.e) - f(seg.s)}
+              layout="none"
+            >
               <OffthreadVideo
                 muted
                 src={staticFile("sumees/main.mp4")}
                 trimBefore={f(seg.s)}
-                style={{ width: "100%", height: "100%", position: "absolute", filter: hostFilter }}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  position: "absolute",
+                  filter: hostFilter,
+                }}
               />
             </Sequence>
             {/* warm glow behind her + soft light frame so black text reads on the grid wall */}
@@ -1103,10 +1353,15 @@ export const SumeesXmas: React.FC = () => {
               }}
             />
             <Snow fr={fr} layer="back" n={60} />
+            <XmasFrame fr={fr} endCard={false} part="branch" />
             {behind.map((h) => (
               <HeroEl key={h.s + h.text} h={h} fr={fr} isB={false} />
             ))}
-            <Sequence from={f(seg.s)} durationInFrames={f(seg.e) - f(seg.s)} layout="none">
+            <Sequence
+              from={f(seg.s)}
+              durationInFrames={f(seg.e) - f(seg.s)}
+              layout="none"
+            >
               <OffthreadVideo
                 muted
                 transparent
@@ -1116,14 +1371,20 @@ export const SumeesXmas: React.FC = () => {
                   width: "100%",
                   height: "100%",
                   position: "absolute",
-                  filter: tr.sil ? "url(#goldsil) drop-shadow(0 0 30px rgba(243,217,139,0.9))" : hostFilter,
+                  filter: tr.sil
+                    ? "url(#goldsil) drop-shadow(0 0 30px rgba(243,217,139,0.9))"
+                    : hostFilter,
                 }}
               />
             </Sequence>
           </AbsoluteFill>
         )}
         {isB && (
-          <Sequence from={f(seg.s)} durationInFrames={f(seg.e) - f(seg.s)} layout="none">
+          <Sequence
+            from={f(seg.s)}
+            durationInFrames={f(seg.e) - f(seg.s)}
+            layout="none"
+          >
             <Broll seg={seg} fr={fr} />
             <AbsoluteFill
               style={{
@@ -1134,6 +1395,8 @@ export const SumeesXmas: React.FC = () => {
           </Sequence>
         )}
         {seg.k === "E" && <EndCard fr={fr} seg={seg} />}
+        {!isA && <XmasFrame fr={fr} endCard={seg.k === "E"} part="branch" />}
+        <XmasFrame fr={fr} endCard={seg.k === "E"} part="ribbon" />
         {seg.k !== "E" && (
           <>
             {cards.map((c) => (
@@ -1155,14 +1418,16 @@ export const SumeesXmas: React.FC = () => {
         )}
       </AbsoluteFill>
       {/* Christmas overlays */}
-      <Garland fr={fr} />
       <Snow fr={fr} layer="front" n={seg.k === "E" ? 26 : 22} />
       {BURSTS.map((b) => (
         <Burst key={b.t} {...b} fr={fr} />
       ))}
       {/* gentle vignette */}
       <AbsoluteFill
-        style={{ background: "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.32) 100%)" }}
+        style={{
+          background:
+            "radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 60%, rgba(0,0,0,0.32) 100%)",
+        }}
       />
       {tr.leak > 0 && (
         <AbsoluteFill
@@ -1172,7 +1437,11 @@ export const SumeesXmas: React.FC = () => {
           }}
         />
       )}
-      {tr.cream > 0 && <AbsoluteFill style={{ backgroundColor: "#FFF3DC", opacity: Math.min(1, tr.cream) }} />}
+      {tr.cream > 0 && (
+        <AbsoluteFill
+          style={{ backgroundColor: "#FFF3DC", opacity: Math.min(1, tr.cream) }}
+        />
+      )}
       <Audio src={staticFile("sumees/mix.wav")} />
     </AbsoluteFill>
   );

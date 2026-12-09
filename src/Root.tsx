@@ -1,5 +1,6 @@
 import * as MF from "./memreel/MemoryFilm";
 import * as NYE from "./nye/NyePromo";
+import * as SX from "./sumees/SumeesXmas";
 import * as RL from "./reels/Reel";
 import * as SE from "./santhal/Edit";
 import * as HD from "./hiphop/disco";
@@ -716,6 +717,16 @@ export const RemotionRoot: React.FC = () => {
           id="nye-promo"
           component={NYE.NyePromo}
           durationInFrames={NYE.NYE_TOTAL}
+          fps={30}
+          width={1080}
+          height={1920}
+        />
+      </Folder>
+      <Folder name="Sumees">
+        <Composition
+          id="sumees-xmas"
+          component={SX.SumeesXmas}
+          durationInFrames={SX.SUMEES_TOTAL}
           fps={30}
           width={1080}
           height={1920}

@@ -1,4 +1,5 @@
 import * as MF from "./memreel/MemoryFilm";
+import * as NYE from "./nye/NyePromo";
 import * as RL from "./reels/Reel";
 import * as SE from "./santhal/Edit";
 import * as HD from "./hiphop/disco";
@@ -708,6 +709,16 @@ export const RemotionRoot: React.FC = () => {
           width={1920}
           height={1080}
           defaultProps={{ bg: "preview" as "green" | "alpha" | "preview" }}
+        />
+      </Folder>
+      <Folder name="Royal-Palace">
+        <Composition
+          id="nye-promo"
+          component={NYE.NyePromo}
+          durationInFrames={NYE.NYE_TOTAL}
+          fps={30}
+          width={1080}
+          height={1920}
         />
       </Folder>
       <Folder name="Memory-Film">

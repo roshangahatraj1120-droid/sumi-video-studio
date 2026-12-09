@@ -151,6 +151,50 @@ story beat; full breakdown in `docs/reference-styles.md` (batch 4).
 - **Rules stay the same:** photos and real textures only, no childish icons; no AI faces given a real
   person's name; no fake official documents; names appear as typography on tape or label cards.
 
+## Short-form reference styles (Shorts, reels, promos), from 2026-12
+The long documentaries keep the Velvet Stage look. When the owner asks for a reel "like the reference", use one of
+these. Each has a full breakdown with frame sheets in `docs/reference-styles/<name>/BREAKDOWN.md`.
+
+### A. Film-strip memory reel (`docs/reference-styles/film-strip-reel/`)
+- A projector-light opening, then photos running through a film strip with orange sprocket holes and triplicated
+  frames, blurred strip advances, light leaks about every 3.3 s, a white flare at the midpoint, stutter cuts and a
+  teal-orange grade. Built as `src/memreel/MemoryFilm.tsx` (landscape) with `scripts/memreel_build.py`.
+- Owner's rules: no titles or names on it, no film edge-code text, and keep it moving (hold about 2.4 s per photo).
+
+### B. Neon walk-and-talk promo (`docs/reference-styles/neon-walk-talk-reel/`)
+For Roshan talking to camera while walking (tours, festival or venue pitches, "why this dance matters").
+- **Host**: walks toward a camera that moves back, and stops for the closing pitch. Intercut with motion-only B-roll
+  (drone orbits and top-downs, gimbal tilts, slow pushes). Clean, high-contrast commercial grade. No grain or
+  vignette.
+- **Headline word behind the head**: one huge wide-heavy caps word or number in the upper third (17–31 % from the
+  top), with a neon glow, sitting **between the background and the host** (person matte from segmentation). The head
+  hides part of the word. This is the signature move; never place the word over the face.
+- **Neon style**: in the reference, cyan #25EBF3 with a tight plus wide glow and a caustic texture inside big
+  numbers. **For our channel use gold #E8C27A glow** with rose as the second accent (the reference used maroon
+  #6A3030 under the neon). Optionally a neon handwriting word overlapping a heavy white word ("*your* BUSINESS").
+- **Two-tier stack**: a white sub-line at about 45 % size under the headline, revealed word by word with the voice.
+- **Animation**: type-on at 1 letter per 2 frames with a flicker on the newest letter. Numbers count by appending
+  digits (1, 10, 100) and then re-roll to the real figure. Exit is a blur smear, never a plain fade. Show one idea
+  at a time.
+- **Chest captions**: between headline beats, one small white bold lowercase word at a time, centred on the chest
+  (about 38 % from the top on a wide shot), with no box.
+- **Photo cards**: rounded-corner photos with a white glow that spring in beside the head (scale 0.6 → 1, tilted
+  8°). A second card stacks behind at −6°. Use them for archive photos of the person or place being named.
+- **Transitions**:
+  - spin/rotation-blur whip (host to drone)
+  - 2-frame white flash cut
+  - defocus/zoom-blur dissolve (host and text melt into the next shot)
+  - bloom-to-white plus a 1–2 frame rainbow prism streak
+  - natural wipes past door frames or pillars
+  - plain beat cuts about every 1 s in B-roll montages
+- **Sound**: the music bed (about 76 BPM) ducks under the voice and swells about 6 dB on B-roll. Use a whoosh on the
+  spin and defocus transitions and a riser into the prism flash. The end card is silent.
+- **Persistent brand**: a small static logo at top-left and the handle or social row at the bottom. A clean
+  white-or-ink end card has the logo popping in with a spin and the handle typed on (about 4 s).
+- **Build notes**: segment the host offline (MediaPipe selfie segmenter, PNG alpha sequence) and layer the
+  background video, then the neon word, then the matted host. Word timings come from the sherpa-onnx transcript
+  (`scripts/reels/transcribe.py`). The reel frame and captions come from `src/reels/Reel.tsx`.
+
 ## Mid-video subscribe card (the only CTA for now)
 - Placed right after the first emotional peak (~45–55 % into the video).
 - Hard cut from the peak to a dark background; a clean card shows the channel's real

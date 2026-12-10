@@ -47,12 +47,12 @@ type Seg = {
 };
 const SEGS: Seg[] = [
   { k: "A", s: 0, e: 5.55 },
-  { k: "B", s: 5.55, e: 6.65, src: "b_drone" },
-  { k: "B", s: 6.65, e: 7.8, src: "b_hall" },
+  { k: "B", s: 5.55, e: 6.65, src: "b_drone" }, // Royal Palace neon sign
+  { k: "B", s: 6.65, e: 7.8, src: "b_hall" }, // packed dance floor
   { k: "A", s: 7.8, e: 11.6 },
   { k: "B", s: 11.6, e: 12.75, src: "b_spark" },
   { k: "B", s: 12.75, e: 13.9, src: "b_crowd1" },
-  { k: "B", s: 13.9, e: 14.55, src: "b_dj" },
+  { k: "B", s: 13.9, e: 14.55, src: "b_dj" }, // DJ Kalyan at the decks
   { k: "B", s: 14.55, e: 15.35, src: "b_perf" },
   { k: "B", s: 15.35, e: 16.05, src: "b_lights" },
   { k: "A", s: 16.05, e: 19.0 },
@@ -389,14 +389,15 @@ const TEXTS: Txt[] = [
 const CARDS: {
   s: number;
   e: number;
-  img: string;
+  img: string; // .png still or .mp4 clip (plays from the card's start)
   x: number;
   y: number;
   w: number;
+  h?: number;
   rot: number;
 }[] = [
   { s: 8.85, e: 11.6, img: "nye/logo.png", x: 690, y: 470, w: 360, rot: 7 },
-  { s: 16.6, e: 17.86, img: "nye/poster.png", x: 720, y: 430, w: 300, rot: 7 },
+  { s: 16.5, e: 17.86, img: "nye/c_kalyan.mp4", x: 680, y: 330, w: 370, h: 480, rot: 6 },
 ];
 
 // ---------- helpers ----------
@@ -631,10 +632,26 @@ const Card: React.FC<{ c: (typeof CARDS)[number]; fr: number }> = ({
         filter: `blur(${out * 12}px)`,
       }}
     >
-      <Img
-        src={staticFile(c.img)}
-        style={{ width: "100%", display: "block" }}
-      />
+      {c.img.endsWith(".mp4") ? (
+        <Sequence from={f(c.s)} layout="none">
+          <OffthreadVideo
+            muted
+            src={staticFile(c.img)}
+            style={{
+              width: "100%",
+              height: c.h ?? "auto",
+              objectFit: "cover",
+              display: "block",
+              filter: "contrast(1.08) saturate(1.12)",
+            }}
+          />
+        </Sequence>
+      ) : (
+        <Img
+          src={staticFile(c.img)}
+          style={{ width: "100%", display: "block" }}
+        />
+      )}
     </div>
   );
 };

@@ -390,7 +390,6 @@ export const XmasParty: React.FC = () => {
         <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(255,140,40,0.10), rgba(0,0,0,0) 40%, rgba(0,0,0,0) 70%, rgba(120,20,0,0.12))", mixBlendMode: "soft-light" }} />
         <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 65% at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.45) 100%)" }} />
         <Twinkles fr={fr} />
-        <SnowBurst fr={fr} at={6.7} />
         <SnowBurst fr={fr} at={26.37} n={60} />
         <EndCard fr={fr} />
         {live.map((x, i) => (

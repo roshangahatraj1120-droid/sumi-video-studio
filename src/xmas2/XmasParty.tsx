@@ -185,35 +185,6 @@ const Transitions: React.FC<{ fr: number }> = ({ fr }) => {
 };
 
 // ---------------- atmosphere ----------------
-const Snow: React.FC<{ fr: number; n?: number }> = ({ fr, n = 55 }) => (
-  <AbsoluteFill style={{ pointerEvents: "none" }}>
-    {new Array(n).fill(0).map((_, i) => {
-      const depth = 0.4 + random(`sd${i}`) * 0.9;
-      const sp = 1.2 + depth * 2.6;
-      const x = random(`sx${i}`) * 1080 + Math.sin((fr + i * 31) / (40 + i % 9)) * 26 * depth;
-      const y = ((((random(`sy${i}`) * 2050 + fr * sp) % 2050) + 2050) % 2050) - 80;
-      const s = 3 + depth * 7;
-      return (
-        <div
-          key={i}
-          style={{
-            position: "absolute",
-            left: x,
-            top: y,
-            width: s,
-            height: s,
-            borderRadius: "50%",
-            background: "rgba(255,255,255,0.92)",
-            boxShadow: `0 0 ${s}px rgba(255,255,255,0.8)`,
-            filter: depth > 1.1 ? "blur(1.5px)" : undefined,
-            opacity: 0.55 + 0.35 * depth / 1.3,
-          }}
-        />
-      );
-    })}
-  </AbsoluteFill>
-);
-
 const SnowBurst: React.FC<{ fr: number; at: number; n?: number }> = ({ fr, at, n = 40 }) => {
   const d = fr - f(at);
   if (d < 0 || d > 30) return null;
@@ -418,7 +389,6 @@ export const XmasParty: React.FC = () => {
         {/* warm festive grade + vignette */}
         <AbsoluteFill style={{ background: "linear-gradient(180deg, rgba(255,140,40,0.10), rgba(0,0,0,0) 40%, rgba(0,0,0,0) 70%, rgba(120,20,0,0.12))", mixBlendMode: "soft-light" }} />
         <AbsoluteFill style={{ background: "radial-gradient(ellipse 80% 65% at 50% 45%, rgba(0,0,0,0) 55%, rgba(0,0,0,0.45) 100%)" }} />
-        <Snow fr={fr} />
         <Twinkles fr={fr} />
         <SnowBurst fr={fr} at={6.7} />
         <SnowBurst fr={fr} at={26.37} n={60} />

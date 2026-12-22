@@ -208,7 +208,7 @@ const SnowBurst: React.FC<{ fr: number; at: number; n?: number }> = ({ fr, at, n
   );
 };
 
-const Twinkles: React.FC<{ fr: number }> = ({ fr }) => (
+export const Twinkles: React.FC<{ fr: number }> = ({ fr }) => (
   <AbsoluteFill style={{ pointerEvents: "none" }}>
     {new Array(14).fill(0).map((_, i) => {
       const x = random(`tx${i}`) * 1000 + 40;
@@ -224,7 +224,7 @@ const Twinkles: React.FC<{ fr: number }> = ({ fr }) => (
   </AbsoluteFill>
 );
 
-const Grain: React.FC<{ fr: number }> = ({ fr }) => (
+export const Grain: React.FC<{ fr: number }> = ({ fr }) => (
   <AbsoluteFill style={{ opacity: 0.06, mixBlendMode: "overlay" }}>
     <svg width="1080" height="1920">
       <filter id="xgrain">
@@ -237,15 +237,15 @@ const Grain: React.FC<{ fr: number }> = ({ fr }) => (
 );
 
 // ---------------- text (same style as the NYE beat reel) ----------------
-const glowWhite = {
+export const glowWhite = {
   color: "#FFF7EE",
   textShadow: `0 0 6px #FFD2A0, 0 0 18px ${ORANGE}, 0 0 42px ${HOT}, 0 0 90px rgba(255,90,0,0.7), 0 6px 20px rgba(0,0,0,0.6)`,
 };
-const glowOrange = {
+export const glowOrange = {
   color: "#FFA449",
   textShadow: `0 0 4px #FFE2C0, 0 0 16px ${ORANGE}, 0 0 40px ${HOT}, 0 0 80px rgba(255,90,0,0.8), 0 6px 20px rgba(0,0,0,0.6)`,
 };
-const baseText: React.CSSProperties = {
+export const baseText: React.CSSProperties = {
   position: "absolute",
   left: 0,
   right: 0,
@@ -256,7 +256,7 @@ const baseText: React.CSSProperties = {
   whiteSpace: "nowrap",
 };
 
-type T =
+export type T =
   | { k: "stamp"; s: number; e: number; text: string; size: number; y: number; orange?: boolean }
   | { k: "slide"; s: number; e: number; text: string; size: number; y: number; from: -1 | 1; orange?: boolean }
   | { k: "type"; s: number; e: number; text: string; size: number; y: number }
@@ -294,7 +294,7 @@ const TEXTS: T[] = [
   { k: "slide", s: 27.24, e: 28.3, text: "PARTY ALL NIGHT", size: 82, y: 370, from: 1, orange: true },
 ];
 
-const Text: React.FC<{ t: T; fr: number }> = ({ t, fr }) => {
+export const Text: React.FC<{ t: T; fr: number }> = ({ t, fr }) => {
   const d = fr - f(t.s);
   const out = interpolate(fr, [f(t.e) - 4, f(t.e)], [1, 0], cl);
   if (t.k === "stamp") {

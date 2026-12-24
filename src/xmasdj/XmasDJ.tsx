@@ -14,17 +14,20 @@ export const FPS = 30;
 export const XMASDJ_TOTAL = 729;
 const f = (t: number) => Math.round(t * FPS);
 const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
-const ease = Easing.out(Easing.cubic);
 
-// scene boundaries (on the music's beats)
-const S2 = 5.37;
-const S3 = 8.99;
-const S4 = 11.27;
-const S5a = 14.91;
-const S5b = 16.26;
-const S5c = 17.63;
-const S6 = 19.0;
-const FLASHES = [S2, S3, S4, S5a, S5b, S5c, S6];
+// edit timeline, mirroring the reference's structure, snapped to the music's beats
+const T_WHIP = 1.95; // badge -> whip pan down
+const T_CU1 = 2.19; // burst into DJ close-up
+const T_LEAK1 = 4.0; // light leak -> date card
+const T_FLASH1 = 6.28; // white flash -> full flyer
+const T_LEAK2 = 8.99; // -> DJ plaque card
+const T_LEAK3 = 11.27; // -> time card
+const T_LEAK4 = 13.54; // -> venue card
+const T_BURST = 15.82; // white burst -> DJ close-up 2
+const T_FLASH2 = 19.0; // -> flyer zoom-out
+const T_FLASH3 = 21.27; // -> final flyer
+const LEAKS = [T_LEAK1, T_LEAK2, T_LEAK3, T_LEAK4];
+const WHITES = [T_FLASH1, T_BURST, T_FLASH2, T_FLASH3];
 
 // ---------------- text styles ----------------
 const goldGlow = "0 0 6px #FFE6A8, 0 0 18px #FFB347, 0 0 42px rgba(255,150,40,0.75), 0 4px 14px rgba(70,0,0,0.85)";
@@ -41,297 +44,123 @@ const cinzel = (size: number, weight = 700, spacing = 2): React.CSSProperties =>
 const scriptStyle = (size: number): React.CSSProperties => ({
   fontFamily: "GreatVibes",
   fontSize: size,
-  color: "#FFF9EE",
-  lineHeight: 1,
+  lineHeight: 1.15,
   whiteSpace: "nowrap",
-  textShadow:
-    "1px 1px 0 #F2C46A, 2px 2px 0 #D9A040, 3px 3px 0 #B27420, 4px 5px 0 #7A4A10, 0 0 14px #FFE2A0, 0 0 34px #FFAA3C, 0 0 70px rgba(255,140,30,0.7), 0 10px 26px rgba(60,0,0,0.9)",
+  color: "transparent",
+  backgroundImage: "linear-gradient(180deg, #FFFFFF 0%, #FFF6E2 38%, #F8D58A 58%, #FFF1CF 78%, #E7B45A 100%)",
+  WebkitBackgroundClip: "text",
+  backgroundClip: "text",
+  filter: "drop-shadow(1px 2px 0 #B77A22) drop-shadow(0 0 8px rgba(255,220,150,0.9)) drop-shadow(0 0 26px rgba(255,150,40,0.85)) drop-shadow(0 10px 16px rgba(60,0,0,0.8))",
 });
 const centred = (top: number): React.CSSProperties => ({ position: "absolute", left: 0, right: 0, top, textAlign: "center" });
 
-// reveal helper: fade + rise + de-blur
-const rise = (fr: number, at: number, dist = 40) => {
-  const d = fr - f(at);
-  return {
-    opacity: interpolate(d, [0, 7], [0, 1], cl),
-    transform: `translateY(${interpolate(d, [0, 9], [dist, 0], { ...cl, easing: ease })}px)`,
-    filter: `blur(${interpolate(d, [0, 7], [10, 0], cl)}px)`,
-  };
-};
-// left-to-right light wipe reveal
-const wipe = (fr: number, at: number, len = 10): React.CSSProperties => {
-  const p = interpolate(fr - f(at), [0, len], [0, 100], { ...cl, easing: ease });
-  return { clipPath: `inset(-40% ${100 - p}% -40% 0)` };
+// ---------------- photoreal plates (AI-generated artwork) ----------------
+const Plate: React.FC<{ src: string; fr: number; from: number; zoom?: [number, number]; y?: [number, number] }> = ({ src, fr, from, zoom = [1.04, 1.1], y = [0, 0] }) => {
+  const d = fr - f(from);
+  const sc = interpolate(d, [0, 150], zoom, cl);
+  const ty = interpolate(d, [0, 150], y, cl);
+  return (
+    <AbsoluteFill style={{ transform: `translateY(${ty}px) scale(${sc})` }}>
+      <Img src={staticFile(src)} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+    </AbsoluteFill>
+  );
 };
 
-// ---------------- background ----------------
-const Snowflake: React.FC<{ s: number }> = ({ s }) => (
-  <g stroke="#FF8A8A" strokeWidth={s * 0.06} strokeLinecap="round" fill="none">
-    {[0, 60, 120].map((a) => (
-      <g key={a} transform={`rotate(${a})`}>
-        <line x1={-s} y1={0} x2={s} y2={0} />
-        <line x1={s * 0.55} y1={0} x2={s * 0.8} y2={-s * 0.22} />
-        <line x1={s * 0.55} y1={0} x2={s * 0.8} y2={s * 0.22} />
-        <line x1={-s * 0.55} y1={0} x2={-s * 0.8} y2={-s * 0.22} />
-        <line x1={-s * 0.55} y1={0} x2={-s * 0.8} y2={s * 0.22} />
-      </g>
-    ))}
-  </g>
-);
-
-const Background: React.FC<{ fr: number }> = ({ fr }) => (
-  <AbsoluteFill>
-    <AbsoluteFill style={{ background: "radial-gradient(ellipse 75% 60% at 50% 45%, #E0182E 0%, #B50E22 45%, #7A0614 85%, #4A030B 100%)" }} />
-    <svg width="1080" height="1920" style={{ position: "absolute", opacity: 0.13 }}>
-      {new Array(22).fill(0).map((_, i) => {
-        const x = (i % 5) * 240 + (Math.floor(i / 5) % 2) * 120 + 60;
-        const y = Math.floor(i / 5) * 420 + 160 + ((fr * 0.4 + i * 37) % 60);
+// wreath image: plaque centre at (1023,1003) of a 2048px square, plaque half-width 585
+const WreathImg: React.FC<{ fr: number; cx: number; cy: number; pr: number; style?: React.CSSProperties }> = ({ fr, cx, cy, pr, style }) => {
+  const k = pr / 585;
+  return (
+    <div style={{ position: "absolute", left: cx - 1023 * k, top: cy - 1003 * k, width: 2048 * k, height: 2048 * k, ...style }}>
+      <Img src={staticFile("xmasdj/wreath.png")} style={{ width: "100%", height: "100%", filter: "drop-shadow(0 30px 40px rgba(40,0,6,0.55))" }} />
+      {/* twinkling glints on the fairy lights */}
+      {new Array(34).fill(0).map((_, i) => {
+        const th = random(`wg${i}`) * Math.PI * 2;
+        const r = (640 + random(`wr${i}`) * 230) * k;
+        const x = 1011 * k + Math.cos(th) * r;
+        const y = 1010 * k + Math.sin(th) * r;
+        const tw = Math.max(0, Math.sin(fr / (3 + (i % 4)) + i * 1.9));
+        const s = (40 + random(`ws${i}`) * 50) * k * 1.6;
         return (
-          <g key={i} transform={`translate(${x},${y}) rotate(${fr * 0.3 + i * 20})`}>
-            <Snowflake s={44 + (i % 3) * 18} />
-          </g>
+          <svg key={i} width={s} height={s} viewBox="-10 -10 20 20" style={{ position: "absolute", left: x - s / 2, top: y - s / 2, opacity: tw, mixBlendMode: "screen" }}>
+            <path d="M0,-10 L1.1,-1.1 L10,0 L1.1,1.1 L0,10 L-1.1,1.1 L-10,0 L-1.1,-1.1Z" fill="#FFF6D8" />
+            <circle r={2.6} fill="#FFF8E6" />
+          </svg>
         );
       })}
-    </svg>
-    {/* drifting bokeh */}
-    {new Array(16).fill(0).map((_, i) => {
-      const x = random(`bx${i}`) * 1080;
-      const y = ((random(`by${i}`) * 2200 - fr * (0.6 + random(`bs${i}`))) % 2200 + 2200) % 2200 - 140;
-      const r = 30 + random(`br${i}`) * 70;
-      const gold = random(`bc${i}`) > 0.5;
-      return (
-        <div
-          key={i}
-          style={{
-            position: "absolute",
-            left: x - r,
-            top: y - r,
-            width: r * 2,
-            height: r * 2,
-            borderRadius: "50%",
-            background: gold ? "radial-gradient(circle, rgba(255,210,120,0.55), rgba(255,180,80,0) 70%)" : "radial-gradient(circle, rgba(255,120,120,0.45), rgba(255,80,80,0) 70%)",
-            opacity: 0.35 + 0.35 * Math.sin(fr / 20 + i),
-          }}
-        />
-      );
-    })}
-  </AbsoluteFill>
-);
+    </div>
+  );
+};
 
 const Sparkles: React.FC<{ fr: number }> = ({ fr }) => (
   <AbsoluteFill style={{ pointerEvents: "none" }}>
-    {new Array(26).fill(0).map((_, i) => {
+    {new Array(30).fill(0).map((_, i) => {
       const x = random(`sx${i}`) * 1080;
       const y = ((random(`sy${i}`) * 1920 - fr * (0.8 + random(`sv${i}`) * 1.5)) % 1920 + 1920) % 1920;
       const ph = Math.sin(fr / (4 + (i % 4)) + i * 2);
-      const s = 10 + random(`ss${i}`) * 16;
+      const s = 12 + random(`ss${i}`) * 20;
       return (
         <svg key={i} width={s} height={s} viewBox="-10 -10 20 20" style={{ position: "absolute", left: x, top: y, opacity: Math.max(0, ph) }}>
-          <path d="M0,-10 L1.6,-1.6 L10,0 L1.6,1.6 L0,10 L-1.6,1.6 L-10,0 L-1.6,-1.6Z" fill="#FFF1C8" style={{ filter: "drop-shadow(0 0 3px #FFC45A)" }} />
+          <path d="M0,-10 L1.4,-1.4 L10,0 L1.4,1.4 L0,10 L-1.4,1.4 L-10,0 L-1.4,-1.4Z" fill="#FFF1C8" style={{ filter: "drop-shadow(0 0 3px #FFC45A)" }} />
         </svg>
       );
     })}
   </AbsoluteFill>
 );
 
-// ---------------- gold 3D star ----------------
-const Star3D: React.FC<{ x: number; y: number; size: number; fr: number; spin?: number; tilt?: number }> = ({ x, y, size, fr, spin = 0.04, tilt = -15 }) => {
+// ---------------- polished gold 3D star ----------------
+const Star3D: React.FC<{ x: number; y: number; size: number; fr: number; spin?: number; tilt?: number; blur?: number }> = ({ x, y, size, fr, spin = 0.035, tilt = -15, blur = 0 }) => {
   const pts = new Array(10).fill(0).map((_, i) => {
     const a = -Math.PI / 2 + (i * Math.PI) / 5;
-    const r = i % 2 ? 0.44 : 1;
+    const r = i % 2 ? 0.46 : 1;
     return [Math.cos(a) * r * 50, Math.sin(a) * r * 50];
   });
-  const flip = Math.cos(fr * spin);
+  const ang = fr * spin;
+  const flip = Math.cos(ang);
+  const id = `st${Math.round(x)}${Math.round(y)}${size}`;
   return (
     <svg
       width={size}
       height={size}
-      viewBox="-55 -55 110 110"
-      style={{ position: "absolute", left: x - size / 2, top: y - size / 2, transform: `rotate(${tilt}deg) scaleX(${0.35 + 0.65 * Math.abs(flip)})`, filter: "drop-shadow(0 0 14px rgba(255,190,70,0.9)) drop-shadow(0 8px 10px rgba(70,0,0,0.6))" }}
+      viewBox="-56 -56 112 112"
+      style={{
+        position: "absolute",
+        left: x - size / 2,
+        top: y - size / 2,
+        transform: `rotate(${tilt + 8 * Math.sin(fr / 30)}deg) scaleX(${0.4 + 0.6 * Math.abs(flip)})`,
+        filter: `${blur ? `blur(${blur}px) ` : ""}drop-shadow(0 0 18px rgba(255,190,80,0.85)) drop-shadow(0 10px 14px rgba(60,0,0,0.55))`,
+      }}
     >
+      <defs>
+        <linearGradient id={`${id}a`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#FFFBE6" />
+          <stop offset="35%" stopColor="#FFE08A" />
+          <stop offset="100%" stopColor="#D9961F" />
+        </linearGradient>
+        <linearGradient id={`${id}b`} x1="1" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#F2B640" />
+          <stop offset="60%" stopColor="#A9670F" />
+          <stop offset="100%" stopColor="#6E3E05" />
+        </linearGradient>
+        <radialGradient id={`${id}g`}>
+          <stop offset="0%" stopColor="#FFFFFF" />
+          <stop offset="100%" stopColor="rgba(255,255,255,0)" />
+        </radialGradient>
+      </defs>
       {pts.map((p, i) => {
         const q = pts[(i + 1) % 10];
         const light = (i % 2 === 0) === flip > 0;
-        return <path key={i} d={`M0,0 L${p[0]},${p[1]} L${q[0]},${q[1]}Z`} fill={light ? "#FFE69A" : "#D08A1C"} stroke="#FFF4C8" strokeWidth={0.6} />;
+        return <path key={i} d={`M0,0 L${p[0]},${p[1]} L${q[0]},${q[1]}Z`} fill={`url(#${id}${light ? "a" : "b"})`} stroke="rgba(255,248,215,0.85)" strokeWidth={0.7} strokeLinejoin="round" />;
       })}
+      <circle cx={-14 + 10 * Math.sin(ang)} cy={-18} r={10} fill={`url(#${id}g)`} opacity={0.7} />
+      <path d="M0,-30 L1.5,-1.5 L30,0 L1.5,1.5 L0,30 L-1.5,1.5 L-30,0 L-1.5,-1.5Z" transform={`translate(${-6 + 20 * Math.sin(ang * 1.3)},-34) scale(${0.5 + 0.5 * Math.abs(Math.sin(fr / 9))})`} fill="#FFFFFF" opacity={0.9} />
     </svg>
   );
-};
-
-// ---------------- wreath ----------------
-const GREENS = ["#0E4A26", "#145E31", "#1C7038", "#2A8545", "#0A3A1E", "#3E9A55"];
-const NEEDLES = new Array(950).fill(0).map((_, i) => {
-  const th = random(`wt${i}`) * Math.PI * 2;
-  const off = (random(`wo${i}`) - 0.5) * 2; // -1..1 across the band
-  const dir = th + Math.PI / 2 + (random(`wd${i}`) - 0.5) * 1.6;
-  return { th, off, dir, len: 0.06 + random(`wl${i}`) * 0.06, c: GREENS[Math.floor(random(`wc${i}`) * GREENS.length)], w: 0.018 + random(`ww${i}`) * 0.012 };
-});
-const LIGHTS = new Array(40).fill(0).map((_, i) => ({ th: (i / 40) * Math.PI * 2 + random(`lt${i}`) * 0.1, off: (random(`lo${i}`) - 0.5) * 1.4, ph: random(`lp${i}`) * 6 }));
-const BAUBLES = new Array(12).fill(0).map((_, i) => ({ th: (i / 12) * Math.PI * 2 + 0.25, off: (random(`ao${i}`) - 0.5) * 0.8, red: i % 3 === 0 }));
-
-const Bell: React.FC<{ x: number; y: number; rot: number; s: number }> = ({ x, y, rot, s }) => (
-  <g transform={`translate(${x},${y}) rotate(${rot}) scale(${s})`}>
-    <path d="M0,-34 C16,-34 20,-18 22,0 C24,14 30,20 34,24 L-34,24 C-30,20 -24,14 -22,0 C-20,-18 -16,-34 0,-34Z" fill="url(#bellG)" stroke="#FFF0B8" strokeWidth={1.5} />
-    <rect x={-34} y={22} width={68} height={6} rx={3} fill="#C88A22" />
-    <circle cx={0} cy={32} r={7} fill="url(#bellG)" />
-    <circle cx={0} cy={-36} r={5} fill="none" stroke="#E8B44A" strokeWidth={3} />
-  </g>
-);
-
-const Bow: React.FC = () => (
-  <g>
-    <path d="M0,0 C-30,-40 -90,-46 -92,-10 C-94,22 -40,18 0,0Z" fill="url(#bowG)" stroke="#FF8A8A" strokeWidth={1.5} />
-    <path d="M0,0 C30,-40 90,-46 92,-10 C94,22 40,18 0,0Z" fill="url(#bowG)" stroke="#FF8A8A" strokeWidth={1.5} />
-    <path d="M-6,6 L-40,70 L-22,64 L-14,82 L4,10Z" fill="#A50D1E" />
-    <path d="M6,6 L40,70 L22,64 L14,82 L-4,10Z" fill="#8E0A19" />
-    <ellipse cx={0} cy={0} rx={16} ry={14} fill="#D41B2E" stroke="#FF9A9A" strokeWidth={1.5} />
-  </g>
-);
-
-// Wreath badge centred at (cx, cy) with outer radius R. children render inside the plaque (HTML layer).
-const Wreath: React.FC<{ fr: number; cx: number; cy: number; R: number; plaque?: boolean; bells?: boolean }> = ({ fr, cx, cy, R, plaque = true, bells = true }) => {
-  const band = R * 0.16;
-  const mid = R - band;
-  const pad = R * 1.25;
-  return (
-    <svg width={pad * 2} height={pad * 2} viewBox={`${-pad} ${-pad} ${pad * 2} ${pad * 2}`} style={{ position: "absolute", left: cx - pad, top: cy - pad, overflow: "visible" }}>
-      <defs>
-        <radialGradient id="plq" cx="50%" cy="40%" r="65%">
-          <stop offset="0%" stopColor="#E3223A" />
-          <stop offset="70%" stopColor="#A90F22" />
-          <stop offset="100%" stopColor="#6E0613" />
-        </radialGradient>
-        <linearGradient id="goldRing" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FFF2B8" />
-          <stop offset="45%" stopColor="#E9B34A" />
-          <stop offset="100%" stopColor="#9A6414" />
-        </linearGradient>
-        <linearGradient id="bellG" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#FFF6C8" />
-          <stop offset="40%" stopColor="#F2C45A" />
-          <stop offset="100%" stopColor="#A86A12" />
-        </linearGradient>
-        <linearGradient id="bowG" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#FF3B4E" />
-          <stop offset="100%" stopColor="#9A0A1A" />
-        </linearGradient>
-        <pattern id="chev" width="40" height="22" patternUnits="userSpaceOnUse">
-          <path d="M0,16 L20,4 L40,16" fill="none" stroke="rgba(120,0,15,0.45)" strokeWidth="5" />
-        </pattern>
-        <radialGradient id="lightG">
-          <stop offset="0%" stopColor="#FFFFFF" />
-          <stop offset="35%" stopColor="#FFE9A0" />
-          <stop offset="100%" stopColor="rgba(255,190,60,0)" />
-        </radialGradient>
-      </defs>
-      {plaque && (
-        <>
-          <circle r={mid - band * 0.2} fill="url(#plq)" />
-          <circle r={mid - band * 0.2} fill="url(#chev)" />
-          <circle r={mid - band * 0.35} fill="none" stroke="url(#goldRing)" strokeWidth={R * 0.022} />
-          <circle r={mid - band * 0.75} fill="none" stroke="url(#goldRing)" strokeWidth={R * 0.008} opacity={0.8} />
-        </>
-      )}
-      {/* dark fir base + gold rope ring under the needles */}
-      <circle r={mid} fill="none" stroke="#0A3519" strokeWidth={band * 1.7} />
-      <circle r={mid} fill="none" stroke="url(#goldRing)" strokeWidth={R * 0.03} />
-      {NEEDLES.map((n, i) => {
-        const r = mid + n.off * band;
-        const x = Math.cos(n.th) * r;
-        const y = Math.sin(n.th) * r;
-        const L = n.len * R;
-        return <line key={i} x1={x} y1={y} x2={x + Math.cos(n.dir) * L} y2={y + Math.sin(n.dir) * L} stroke={n.c} strokeWidth={n.w * R} strokeLinecap="round" />;
-      })}
-      {BAUBLES.map((b, i) => {
-        const r = mid + b.off * band;
-        return <circle key={i} cx={Math.cos(b.th) * r} cy={Math.sin(b.th) * r} r={R * 0.035} fill={b.red ? "#D8142C" : "url(#bellG)"} stroke="#FFE6A0" strokeWidth={1} />;
-      })}
-      {LIGHTS.map((l, i) => {
-        const r = mid + l.off * band;
-        const tw = 0.55 + 0.45 * Math.sin(fr / 5 + l.ph);
-        return <circle key={i} cx={Math.cos(l.th) * r} cy={Math.sin(l.th) * r} r={R * 0.05 * (0.7 + tw * 0.5)} fill="url(#lightG)" opacity={tw} />;
-      })}
-      {bells && (
-        <g transform={`translate(0, ${mid + band * 0.3})`}>
-          <Bell x={-R * 0.13} y={R * 0.12} rot={18 + 6 * Math.sin(fr / 6)} s={R / 260} />
-          <Bell x={R * 0.13} y={R * 0.12} rot={-18 - 6 * Math.sin(fr / 6 + 1)} s={R / 260} />
-          <g transform={`scale(${R / 300})`}>
-            <Bow />
-          </g>
-        </g>
-      )}
-    </svg>
-  );
-};
-
-// ---------------- garland along the bottom ----------------
-const GAR = new Array(1700).fill(0).map((_, i) => {
-  const x = random(`gx${i}`) * 1160 - 40;
-  return { x, off: (random(`go${i}`) - 0.5) * 2, dir: -Math.PI / 2 + (random(`gd${i}`) - 0.5) * 2.4, len: 38 + random(`gl${i}`) * 40, c: GREENS[Math.floor(random(`gc${i}`) * GREENS.length)] };
-});
-const gy = (x: number) => 120 + 26 * Math.sin((x / 1080) * Math.PI * 3);
-const Garland: React.FC<{ fr: number; y: number }> = ({ fr, y }) => (
-  <svg width="1080" height="420" style={{ position: "absolute", left: 0, top: y, overflow: "visible" }}>
-    <defs>
-      <linearGradient id="satin" x1="0" y1="0" x2="0" y2="1">
-        <stop offset="0%" stopColor="#8E0A19" />
-        <stop offset="100%" stopColor="#3E0208" />
-      </linearGradient>
-      <linearGradient id="chevG" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0%" stopColor="rgba(255,140,150,0)" />
-        <stop offset="50%" stopColor="rgba(255,170,175,0.9)" />
-        <stop offset="100%" stopColor="rgba(255,140,150,0)" />
-      </linearGradient>
-      <radialGradient id="gLight">
-        <stop offset="0%" stopColor="#FFFFFF" />
-        <stop offset="35%" stopColor="#FFE39A" />
-        <stop offset="100%" stopColor="rgba(255,180,60,0)" />
-      </radialGradient>
-    </defs>
-    <path d="M0,150 L1080,150 L1080,420 L0,420Z" fill="url(#satin)" />
-    {[0, 50].map((o) => (
-      <polyline key={o} points={`-20,${410 + o} 540,${215 + o} 1100,${410 + o}`} fill="none" stroke="url(#chevG)" strokeWidth={14} strokeLinejoin="round" />
-    ))}
-    <path d={`M-40,${gy(-40)} ${new Array(28).fill(0).map((_, k) => `L${k * 42},${gy(k * 42)}`).join(" ")}`} fill="none" stroke="#0A3519" strokeWidth={120} strokeLinecap="round" />
-    {GAR.map((n, i) => {
-      const yy = gy(n.x) + n.off * 70;
-      return <line key={i} x1={n.x} y1={yy} x2={n.x + Math.cos(n.dir) * n.len} y2={yy + Math.sin(n.dir) * n.len} stroke={n.c} strokeWidth={7} strokeLinecap="round" />;
-    })}
-    {new Array(22).fill(0).map((_, i) => {
-      const x = 20 + i * 50;
-      const tw = 0.55 + 0.45 * Math.sin(fr / 4.5 + i * 1.7);
-      return <circle key={i} cx={x} cy={gy(x) + ((i % 3) - 1) * 26} r={22 * (0.7 + tw * 0.5)} fill="url(#gLight)" opacity={tw} />;
-    })}
-  </svg>
-);
-
-// ---------------- light burst transition ----------------
-const Flash: React.FC<{ fr: number }> = ({ fr }) => {
-  const els: React.ReactNode[] = [];
-  FLASHES.forEach((T, i) => {
-    const d = fr - f(T);
-    if (d < -4 || d > 12) return;
-    const o = d < 0 ? interpolate(d, [-4, 0], [0, 1], cl) : interpolate(d, [0, 12], [1, 0], cl);
-    const big = T === S4 || T === S6;
-    els.push(
-      <AbsoluteFill key={i} style={{ mixBlendMode: "screen", opacity: o }}>
-        <AbsoluteFill style={{ background: big ? "radial-gradient(circle at 50% 50%, #FFFFFF 0%, #FFF1C8 40%, #FFB347 75%, rgba(255,120,40,0.4) 100%)" : "radial-gradient(circle at 50% 50%, rgba(255,250,235,1) 0%, rgba(255,210,120,0.8) 35%, rgba(255,140,40,0) 70%)" }} />
-        <AbsoluteFill
-          style={{
-            background: "linear-gradient(100deg, rgba(255,255,255,0) 30%, rgba(255,240,200,0.95) 48%, rgba(255,255,255,0) 66%)",
-            transform: `translateX(${interpolate(d, [-4, 12], [-700, 700], cl)}px)`,
-          }}
-        />
-      </AbsoluteFill>,
-    );
-  });
-  return <>{els}</>;
 };
 
 // ---------------- DJ cutout ----------------
 const DJ: React.FC<{ x: number; y: number; w: number; style?: React.CSSProperties }> = ({ x, y, w, style }) => (
   <Img
-    src={staticFile("xmasdj/kalyan.png")}
+    src={staticFile("xmasdj/kalyan2x.png")}
     style={{
       position: "absolute",
       left: x - w / 2,
@@ -364,131 +193,227 @@ const Plaque: React.FC<{ text: string; top: number; size?: number; style?: React
 const Title: React.FC<{ top: number; scale?: number; style?: React.CSSProperties }> = ({ top, scale = 1, style }) => (
   <div style={{ ...centred(top), transform: `scale(${scale})`, ...style }}>
     <div style={{ ...scriptStyle(160), marginLeft: -160 }}>Merry</div>
-    <div style={{ ...scriptStyle(180), marginTop: -40, marginLeft: 90 }}>Christmas</div>
+    <div style={{ ...scriptStyle(180), marginTop: -78, marginLeft: 90 }}>Christmas</div>
   </div>
 );
 
-// ---------------- scenes ----------------
-const Scene1: React.FC<{ fr: number }> = ({ fr }) => {
-  const d = fr;
-  const sc = interpolate(d, [0, 36], [2.4, 1], { ...cl, easing: Easing.out(Easing.exp) }) * interpolate(d, [36, f(S2)], [1, 1.07], cl) * interpolate(fr, [f(S2) - 6, f(S2)], [1, 1.5], cl);
-  return (
-    <AbsoluteFill style={{ transform: `scale(${sc})`, filter: `blur(${interpolate(d, [0, 18], [18, 0], cl)}px)` }}>
-      <Wreath fr={fr} cx={540} cy={930} R={380} />
-      <div style={{ ...centred(930 - 175), ...rise(fr, 0.4, 0) }}>
-        <div style={{ ...scriptStyle(170), marginLeft: -110 }}>Merry</div>
-        <div style={{ ...scriptStyle(150), marginTop: -46, marginLeft: 70 }}>Christmas</div>
-      </div>
-    </AbsoluteFill>
-  );
+// ---------------- transitions (match the reference) ----------------
+// light leak: warm organic light rising from the bottom; scenes switch under its peak
+const LightLeaks: React.FC<{ fr: number }> = ({ fr }) => {
+  const els: React.ReactNode[] = [];
+  LEAKS.forEach((T, i) => {
+    const d = fr - f(T);
+    if (d < -2 || d > 20) return;
+    const o = interpolate(d, [-2, 6, 20], [0, 1, 0], cl);
+    const rise = interpolate(d, [-2, 20], [700, -500], { ...cl, easing: Easing.out(Easing.quad) });
+    els.push(
+      <AbsoluteFill key={i} style={{ mixBlendMode: "screen", opacity: o }}>
+        <AbsoluteFill style={{ background: "linear-gradient(0deg, rgba(255,214,120,0.95) 0%, rgba(255,150,50,0.75) 35%, rgba(255,90,30,0.25) 65%, rgba(0,0,0,0) 90%)", transform: `translateY(${rise}px)` }} />
+        {new Array(7).fill(0).map((_, k) => {
+          const x = random(`lk${i}${k}`) * 1080;
+          const y = 1500 + random(`ly${i}${k}`) * 500 - d * (40 + random(`lv${i}${k}`) * 40);
+          const r = 260 + random(`lr${i}${k}`) * 280;
+          return (
+            <div
+              key={k}
+              style={{
+                position: "absolute",
+                left: x - r,
+                top: y - r,
+                width: r * 2,
+                height: r * 2,
+                borderRadius: "50%",
+                background: k % 3 === 0 ? "radial-gradient(circle, rgba(255,255,245,1) 0%, rgba(255,230,160,0.8) 30%, rgba(255,170,70,0) 70%)" : "radial-gradient(circle, rgba(255,200,110,0.9) 0%, rgba(255,120,40,0.5) 40%, rgba(255,80,20,0) 72%)",
+              }}
+            />
+          );
+        })}
+      </AbsoluteFill>,
+    );
+  });
+  return <>{els}</>;
 };
 
-const Scene2: React.FC<{ fr: number }> = ({ fr }) => {
-  const d = fr - f(S2);
-  const djY = interpolate(d, [0, 16], [900, 0], { ...cl, easing: Easing.out(Easing.back(1.2)) });
-  const push = interpolate(d, [0, f(S3 - S2)], [1.0, 1.06], cl);
-  const tIn = fr - f(6.28);
-  return (
-    <AbsoluteFill style={{ transform: `scale(${push})`, transformOrigin: "50% 40%" }}>
-      <Wreath fr={fr} cx={540} cy={820} R={350} bells={false} />
-      <DJ x={540} y={400} w={900} style={{ transform: `translateY(${djY}px)` }} />
-      <Title top={1180} scale={interpolate(tIn, [0, 8], [1.5, 1], { ...cl, easing: ease })} style={{ opacity: interpolate(tIn, [0, 5], [0, 1], cl), filter: `blur(${interpolate(tIn, [0, 6], [12, 0], cl)}px)` }} />
-      <div style={{ ...centred(1500), ...cinzel(64, 900, 14), ...rise(fr, 7.18) }}>AFTER PARTY</div>
-    </AbsoluteFill>
-  );
+// white flash: blows out to white, incoming scene glows down from overexposure
+const WhiteFlashes: React.FC<{ fr: number }> = ({ fr }) => {
+  const els: React.ReactNode[] = [];
+  WHITES.forEach((T, i) => {
+    const d = fr - f(T);
+    if (d < -4 || d > 16) return;
+    const o = d < 0 ? interpolate(d, [-4, 0], [0, 1], { ...cl, easing: Easing.in(Easing.quad) }) : interpolate(d, [0, 4, 16], [1, 0.95, 0], cl);
+    els.push(<AbsoluteFill key={i} style={{ background: "radial-gradient(circle at 50% 50%, #FFFFFF 0%, #FFFDF6 45%, #FFE7B8 80%, #FFC27A 100%)", opacity: o }} />);
+  });
+  // opening gold flash
+  if (fr < 10) els.push(<AbsoluteFill key="open" style={{ background: "radial-gradient(circle, #FFF6DA 0%, #FFD27A 50%, #F2A040 100%)", opacity: interpolate(fr, [0, 10], [1, 0], cl) }} />);
+  // gold burst into the first close-up
+  const bd = fr - f(T_CU1);
+  if (bd >= -3 && bd < 12)
+    els.push(
+      <AbsoluteFill key="burst" style={{ mixBlendMode: "screen", opacity: interpolate(bd, [-3, 0, 12], [0, 1, 0], cl), background: "radial-gradient(ellipse 70% 55% at 50% 90%, #FFFFFF 0%, #FFE4A0 35%, #FF9A3C 65%, rgba(255,80,20,0) 100%)" }} />,
+    );
+  return <>{els}</>;
 };
 
-// framing used by the detail cards: wreath bottom + bells at the top, garland at the bottom
-const DetailFrame: React.FC<{ fr: number; start: number }> = ({ fr, start }) => {
+// overexposed glow-down for a scene that enters on a flash
+const glowDown = (fr: number, at: number, len = 16): React.CSSProperties => {
+  const d = fr - f(at);
+  return { filter: `brightness(${interpolate(d, [0, len], [2.1, 1], cl)}) blur(${interpolate(d, [0, len * 0.7], [10, 0], cl)}px)` };
+};
+// text glowing in (soft bloom)
+const glowIn = (fr: number, at: number): React.CSSProperties => {
+  const d = fr - f(at);
+  return { opacity: interpolate(d, [0, 8], [0, 1], cl), filter: `brightness(${interpolate(d, [0, 12], [2.2, 1], cl)}) blur(${interpolate(d, [0, 9], [12, 0], cl)}px)` };
+};
+
+// ---------------- shared layers ----------------
+// garland plate, scaled so the garland sits low in the frame (as in the reference cards)
+const CardBG: React.FC<{ fr: number; start: number; bells?: boolean }> = ({ fr, start, bells = true }) => {
   const d = fr - f(start);
   return (
     <>
-      <div style={{ transform: `translateY(${interpolate(d, [0, 14], [-120, 0], { ...cl, easing: ease })}px)` }}>
-        <Wreath fr={fr} cx={540} cy={-330} R={560} plaque />
-      </div>
-      <div style={{ transform: `translateY(${interpolate(d, [0, 14], [160, 0], { ...cl, easing: ease })}px)` }}>
-        <Garland fr={fr} y={1520} />
-      </div>
+      <AbsoluteFill style={{ transform: `scale(${interpolate(d, [0, 70], [1.34, 1.3], cl)}) translateY(${interpolate(d, [0, 70], [10, 0], cl)}px)`, transformOrigin: "50% 0%" }}>
+        <Img src={staticFile("xmasdj/garland.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+      </AbsoluteFill>
+      {bells && <WreathImg fr={fr} cx={540} cy={-250 + interpolate(d, [0, 70], [0, 14], cl)} pr={410} />}
     </>
   );
 };
 
-const Scene3: React.FC<{ fr: number }> = ({ fr }) => {
-  const d = fr - f(S3);
-  const starX = interpolate(d, [0, 18], [1400, 900], { ...cl, easing: ease });
+// soft blurred garland along the bottom of the close-ups
+const BottomGarland: React.FC = () => (
+  <AbsoluteFill style={{ transform: "translateY(520px)", WebkitMaskImage: "linear-gradient(180deg, rgba(0,0,0,0) 52%, #000 64%)", filter: "blur(5px)" }}>
+    <Img src={staticFile("xmasdj/garland.jpg")} style={{ width: "100%", height: "100%", objectFit: "cover" }} />
+  </AbsoluteFill>
+);
+
+// ---------------- scenes ----------------
+// A: badge — slams in from a huge zoom, sits upper-middle, then whip-pans away
+const SceneBadge: React.FC<{ fr: number }> = ({ fr }) => {
+  const sc = interpolate(fr, [0, 11], [3.2, 1], { ...cl, easing: Easing.out(Easing.exp) }) * interpolate(fr, [11, f(T_WHIP)], [1, 1.05], cl);
+  const w = fr - f(T_WHIP);
+  const whipY = interpolate(w, [0, 7], [0, -1700], { ...cl, easing: Easing.in(Easing.cubic) });
+  const wb = interpolate(w, [0, 7], [0, 40], cl);
+  const vb = wb > 2 ? ` url(#vb${Math.min(40, Math.max(5, Math.round(wb / 5) * 5))})` : "";
   return (
-    <AbsoluteFill>
-      <DetailFrame fr={fr} start={S3} />
-      <div style={{ ...centred(820), ...cinzel(56, 700, 14), ...rise(fr, S3 + 0.25) }}>FRIDAY</div>
-      <div style={{ ...centred(900), ...cinzel(104, 900, 4), ...wipe(fr, S3 + 0.5, 12) }}>DEC 25</div>
-      <div style={{ ...centred(1035), ...cinzel(44, 700, 10), ...rise(fr, 9.92) }}>CHRISTMAS NIGHT</div>
-      <Star3D x={starX} y={760} size={190} fr={fr} />
-      <Star3D x={interpolate(d, [0, 22], [-300, 170], { ...cl, easing: ease })} y={1180} size={120} fr={fr + 40} tilt={12} />
+    <AbsoluteFill style={{ transform: `translateY(${whipY}px)`, filter: `blur(${interpolate(fr, [0, 8], [14, 0], cl)}px)${vb}` }}>
+      <Plate src="xmasdj/bg.jpg" fr={fr} from={0} zoom={[1.12, 1.05]} />
+      <AbsoluteFill style={{ transform: `scale(${sc})`, transformOrigin: "50% 42%" }}>
+        <WreathImg fr={fr} cx={540} cy={800} pr={250} />
+        <div style={{ ...centred(800 - 128) }}>
+          <div style={{ ...scriptStyle(128), marginLeft: -84 }}>Merry</div>
+          <div style={{ ...scriptStyle(104), marginTop: -52, marginLeft: 50 }}>Christmas</div>
+        </div>
+      </AbsoluteFill>
+      <Star3D x={900} y={260} size={170} fr={fr} />
+      <Star3D x={1010} y={520} size={90} fr={fr + 40} tilt={10} />
+      <Star3D x={110} y={1260} size={110} fr={fr + 80} tilt={-8} />
     </AbsoluteFill>
   );
 };
 
-// full flyer layout (scene 4 and the final poster)
-const Poster: React.FC<{ fr: number; start: number; final?: boolean }> = ({ fr, start, final }) => {
+// B: big close-up of DJ Kalyan with the title over him
+const CloseUp: React.FC<{ fr: number; start: number; end: number; push?: boolean }> = ({ fr, start, end, push }) => {
   const d = fr - f(start);
-  const at = (o: number) => start + o;
-  const cam = final
-    ? `scale(${interpolate(d, [0, f(24.3 - start)], [1.12, 1.0], { ...cl, easing: Easing.inOut(Easing.quad) })})`
-    : `scale(${interpolate(d, [0, 20], [1.1, 1], { ...cl, easing: ease })})`;
-  const sheen = interpolate(d, [10, 40], [-30, 130], cl);
+  const len = f(end) - f(start);
+  const cam = push ? interpolate(d, [0, len], [1.0, 1.08], cl) : interpolate(d, [0, len], [1.14, 1.0], { ...cl, easing: Easing.out(Easing.quad) });
+  const djY = interpolate(d, [0, len], [push ? 0 : 40, push ? -20 : 0], cl);
   return (
-    <AbsoluteFill style={{ transform: cam, transformOrigin: "50% 42%" }}>
-      <div style={{ ...centred(120), ...cinzel(46, 800, 9), ...rise(fr, at(0.15), 20) }}>FRIDAY · DECEMBER 25</div>
-      <Wreath fr={fr} cx={540} cy={700} R={320} bells={false} />
-      <DJ x={540} y={300} w={840} style={rise(fr, at(0.0), 60)} />
-      <Star3D x={140} y={420} size={130} fr={fr} />
-      <Star3D x={950} y={980} size={150} fr={fr + 30} tilt={14} />
-      <Star3D x={110} y={1120} size={90} fr={fr + 70} tilt={-6} />
-      <Title top={1010} scale={0.92} style={rise(fr, at(0.2), 30)} />
-      <div style={{ ...centred(1318), ...cinzel(58, 900, 14), ...rise(fr, at(0.35)) }}>AFTER PARTY</div>
-      <Plaque text="DJ KALYAN" top={1405} size={50} style={rise(fr, at(0.5))} />
-      <div style={{ ...centred(1545), ...cinzel(42, 800, 4), ...rise(fr, at(0.65)) }}>8 PM TILL 2 AM</div>
-      <div style={{ ...centred(1603), ...cinzel(28, 700, 6), ...rise(fr, at(0.8)) }}>NON-STOP BEATS · DANCE ALL NIGHT</div>
-      <div style={{ position: "absolute", left: 540 - 150, top: 1660, width: 300, ...rise(fr, at(0.95)) }}>
-        <Img src={staticFile("xmasdj/logo.png")} style={{ width: "100%", filter: "drop-shadow(0 0 16px rgba(255,190,80,0.7))" }} />
-        <AbsoluteFill
-          style={{
-            background: `linear-gradient(105deg, rgba(255,255,255,0) ${sheen - 12}%, rgba(255,250,225,0.75) ${sheen}%, rgba(255,255,255,0) ${sheen + 12}%)`,
-            mixBlendMode: "overlay",
-            WebkitMaskImage: `url(${staticFile("xmasdj/logo.png")})`,
-            WebkitMaskSize: "100% 100%",
-          }}
-        />
-      </div>
-      <div style={{ ...centred(1865), ...cinzel(26, 700, 10), ...rise(fr, at(1.05)) }}>AKRON · OHIO</div>
+    <AbsoluteFill style={glowDown(fr, start, 14)}>
+      <Plate src="xmasdj/bg.jpg" fr={fr} from={start} zoom={[1.1, 1.15]} />
+      <AbsoluteFill style={{ transform: `scale(${cam})`, transformOrigin: "50% 35%" }}>
+        <WreathImg fr={fr} cx={540} cy={690} pr={500} />
+        <DJ x={540} y={215 + djY} w={1300} />
+        <BottomGarland />
+        <div style={{ ...centred(1170) }}>
+          <div style={{ ...scriptStyle(210), marginLeft: -220 }}>Merry</div>
+          <div style={{ ...scriptStyle(225), marginTop: -115, marginLeft: 100 }}>Christmas</div>
+        </div>
+        <div style={{ ...centred(1610), ...cinzel(72, 900, 16) }}>AFTER PARTY</div>
+      </AbsoluteFill>
+      <Star3D x={95} y={420} size={140} fr={fr} />
+      <Star3D x={985} y={980} size={150} fr={fr + 30} tilt={14} />
     </AbsoluteFill>
   );
 };
 
-const Scene5: React.FC<{ fr: number }> = ({ fr }) => {
-  const t = fr / FPS;
+// C: date card — garland low, big gold star half off the right edge
+const DateCard: React.FC<{ fr: number; start: number }> = ({ fr, start }) => {
+  const d = fr - f(start);
   return (
-    <AbsoluteFill>
-      <DetailFrame fr={fr} start={S5a} />
-      {t < S5b && (
+    <AbsoluteFill style={{ transform: `scale(${interpolate(d, [0, 70], [1.0, 1.05], cl)})` }}>
+      <CardBG fr={fr} start={start} bells={false} />
+      <div style={{ ...centred(640), ...cinzel(52, 800, 18), ...glowIn(fr, start + 0.1) }}>FRIDAY</div>
+      <div style={{ ...centred(716), ...cinzel(88, 900, 4), ...glowIn(fr, start + 0.25) }}>DECEMBER 25</div>
+      <div style={{ ...centred(840), ...cinzel(42, 700, 14), ...glowIn(fr, start + 0.5) }}>CHRISTMAS NIGHT</div>
+      <Star3D x={interpolate(d, [0, 60], [1080, 1040], cl)} y={1000} size={330} fr={fr} tilt={-20} />
+      <Star3D x={110} y={460} size={110} fr={fr + 60} tilt={10} />
+    </AbsoluteFill>
+  );
+};
+
+// D: full flyer
+const Poster: React.FC<{ fr: number; start: number; mode: "zoomOut" | "hold" }> = ({ fr, start, mode }) => {
+  const d = fr - f(start);
+  const cam = mode === "zoomOut" ? interpolate(d, [0, 26], [1.55, 1.0], { ...cl, easing: Easing.out(Easing.exp) }) * interpolate(d, [26, 70], [1, 1.02], cl) : interpolate(d, [0, f(24.3 - start)], [1.0, 1.05], cl);
+  const sheen = interpolate(d, [12, 42], [-30, 130], cl);
+  return (
+    <AbsoluteFill style={glowDown(fr, start, 16)}>
+      <Plate src="xmasdj/bg.jpg" fr={fr} from={start} zoom={[1.08, 1.03]} />
+      <AbsoluteFill style={{ transform: `scale(${cam})`, transformOrigin: "50% 38%" }}>
+        <div style={{ ...centred(104), ...cinzel(46, 800, 9) }}>FRIDAY · DECEMBER 25</div>
+        <WreathImg fr={fr} cx={540} cy={690} pr={275} />
+        <DJ x={540} y={418} w={545} />
+        <Star3D x={110} y={400} size={140} fr={fr} />
+        <Star3D x={975} y={960} size={160} fr={fr + 30} tilt={14} />
+        <Star3D x={95} y={1150} size={95} fr={fr + 70} tilt={-6} />
+        <Title top={990} scale={0.9} />
+        <div style={{ ...centred(1322), ...cinzel(58, 900, 14) }}>AFTER PARTY</div>
+        <Plaque text="DJ KALYAN" top={1404} size={50} />
+        <div style={{ ...centred(1542), ...cinzel(42, 800, 4) }}>8 PM TILL 2 AM</div>
+        <div style={{ ...centred(1600), ...cinzel(28, 700, 6) }}>NON-STOP BEATS · DANCE ALL NIGHT</div>
+        <div style={{ position: "absolute", left: 540 - 150, top: 1657, width: 300 }}>
+          <Img src={staticFile("xmasdj/logo.png")} style={{ width: "100%", filter: "drop-shadow(0 0 16px rgba(255,190,80,0.7))" }} />
+          <AbsoluteFill
+            style={{
+              background: `linear-gradient(105deg, rgba(255,255,255,0) ${sheen - 12}%, rgba(255,250,225,0.75) ${sheen}%, rgba(255,255,255,0) ${sheen + 12}%)`,
+              mixBlendMode: "overlay",
+              WebkitMaskImage: `url(${staticFile("xmasdj/logo.png")})`,
+              WebkitMaskSize: "100% 100%",
+            }}
+          />
+        </div>
+        <div style={{ ...centred(1862), ...cinzel(26, 700, 10) }}>AKRON · OHIO</div>
+      </AbsoluteFill>
+    </AbsoluteFill>
+  );
+};
+
+// E: info cards — bells hanging in at the top, garland low, one line of detail each
+const InfoCard: React.FC<{ fr: number; start: number; kind: "dj" | "time" | "venue" }> = ({ fr, start, kind }) => {
+  const d = fr - f(start);
+  return (
+    <AbsoluteFill style={{ transform: `scale(${interpolate(d, [0, 70], [1.0, 1.04], cl)})` }}>
+      <CardBG fr={fr} start={start} />
+      {kind === "dj" && (
         <>
-          <div style={{ ...centred(830), ...cinzel(40, 700, 16), ...rise(fr, S5a + 0.15) }}>FEATURING</div>
-          <Plaque text="DJ KALYAN" top={900} size={70} style={{ ...wipe(fr, S5a + 0.3, 10) }} />
-          <Star3D x={interpolate(fr - f(S5a), [0, 16], [1300, 930], { ...cl, easing: ease })} y={850} size={150} fr={fr} />
+          <div style={{ ...centred(1150), ...cinzel(40, 700, 18), ...glowIn(fr, start + 0.1) }}>FEATURING</div>
+          <Plaque text="DJ KALYAN" top={1215} size={74} style={glowIn(fr, start + 0.25)} />
+          <Star3D x={1010} y={1190} size={170} fr={fr} />
         </>
       )}
-      {t >= S5b && t < S5c && (
+      {kind === "time" && (
         <>
-          <div style={{ ...centred(840), ...cinzel(52, 800, 6), ...wipe(fr, S5b + 0.1, 10) }}>CHRISTMAS AFTER PARTY</div>
-          <div style={{ ...centred(930), ...cinzel(92, 900, 3), ...rise(fr, S5b + 0.35) }}>8 PM – 2 AM</div>
-          <Star3D x={interpolate(fr - f(S5b), [0, 16], [-250, 140], { ...cl, easing: ease })} y={1110} size={130} fr={fr} tilt={10} />
+          <div style={{ ...centred(840), ...cinzel(54, 800, 6), ...glowIn(fr, start + 0.1) }}>CHRISTMAS AFTER PARTY</div>
+          <div style={{ ...centred(930), ...cinzel(104, 900, 3), ...glowIn(fr, start + 0.3) }}>8 PM – 2 AM</div>
+          <Star3D x={1015} y={800} size={160} fr={fr} />
         </>
       )}
-      {t >= S5c && (
+      {kind === "venue" && (
         <>
-          <div style={{ ...centred(830), ...cinzel(100, 900, 4), ...wipe(fr, S5c + 0.1, 10) }}>ROYAL PALACE</div>
-          <div style={{ ...centred(960), ...cinzel(44, 700, 14), ...rise(fr, S5c + 0.35) }}>AKRON · OHIO</div>
-          <Star3D x={interpolate(fr - f(S5c), [0, 16], [1300, 960], { ...cl, easing: ease })} y={780} size={140} fr={fr} />
+          <div style={{ ...centred(830), ...cinzel(104, 900, 4), ...glowIn(fr, start + 0.1) }}>ROYAL PALACE</div>
+          <div style={{ ...centred(965), ...cinzel(46, 700, 16), ...glowIn(fr, start + 0.3) }}>AKRON · OHIO</div>
+          <div style={{ ...centred(1040), ...cinzel(30, 700, 6), ...glowIn(fr, start + 0.5) }}>NON-STOP BEATS · DANCE ALL NIGHT</div>
+          <Star3D x={1015} y={780} size={160} fr={fr} />
         </>
       )}
     </AbsoluteFill>
@@ -498,19 +423,34 @@ const Scene5: React.FC<{ fr: number }> = ({ fr }) => {
 export const XmasDJ: React.FC = () => {
   const fr = useCurrentFrame();
   const t = fr / FPS;
+  const L = (T: number) => T + 0.2; // switch under a light leak's peak
+  const W = (T: number) => T + 0.05; // switch under a white flash
+  let scene: React.ReactNode;
+  if (t < T_CU1) scene = <SceneBadge fr={fr} />;
+  else if (t < L(T_LEAK1)) scene = <CloseUp fr={fr} start={T_CU1} end={L(T_LEAK1)} />;
+  else if (t < W(T_FLASH1)) scene = <DateCard fr={fr} start={L(T_LEAK1)} />;
+  else if (t < L(T_LEAK2)) scene = <Poster fr={fr} start={W(T_FLASH1)} mode="zoomOut" />;
+  else if (t < L(T_LEAK3)) scene = <InfoCard fr={fr} start={L(T_LEAK2)} kind="dj" />;
+  else if (t < L(T_LEAK4)) scene = <InfoCard fr={fr} start={L(T_LEAK3)} kind="time" />;
+  else if (t < W(T_BURST)) scene = <InfoCard fr={fr} start={L(T_LEAK4)} kind="venue" />;
+  else if (t < W(T_FLASH2)) scene = <CloseUp fr={fr} start={W(T_BURST)} end={W(T_FLASH2)} push />;
+  else if (t < W(T_FLASH3)) scene = <Poster fr={fr} start={W(T_FLASH2)} mode="zoomOut" />;
+  else scene = <Poster fr={fr} start={W(T_FLASH3)} mode="hold" />;
   const endGlow = interpolate(fr, [XMASDJ_TOTAL - 18, XMASDJ_TOTAL - 1], [0, 1], cl);
   return (
     <AbsoluteFill style={{ backgroundColor: "#5A0410", overflow: "hidden" }}>
-      <Background fr={fr} />
-      {t < S2 && <Scene1 fr={fr} />}
-      {t >= S2 && t < S3 && <Scene2 fr={fr} />}
-      {t >= S3 && t < S4 && <Scene3 fr={fr} />}
-      {t >= S4 && t < S5a && <Poster fr={fr} start={S4} />}
-      {t >= S5a && t < S6 && <Scene5 fr={fr} />}
-      {t >= S6 && <Poster fr={fr} start={S6} final />}
+      <svg width="0" height="0" style={{ position: "absolute" }}>
+        {[5, 10, 15, 20, 25, 30, 35, 40].map((v) => (
+          <filter key={v} id={`vb${v}`}>
+            <feGaussianBlur stdDeviation={`0 ${v}`} />
+          </filter>
+        ))}
+      </svg>
+      {scene}
       <Sparkles fr={fr} />
-      <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 70% at 50% 45%, rgba(0,0,0,0) 60%, rgba(40,0,5,0.5) 100%)" }} />
-      <Flash fr={fr} />
+      <AbsoluteFill style={{ background: "radial-gradient(ellipse 85% 70% at 50% 45%, rgba(0,0,0,0) 60%, rgba(40,0,5,0.42) 100%)" }} />
+      <LightLeaks fr={fr} />
+      <WhiteFlashes fr={fr} />
       <AbsoluteFill style={{ background: "radial-gradient(circle, #FFF8EA 0%, #FFD38A 60%, #FF9A40 100%)", opacity: endGlow }} />
       <Audio src={staticFile("xmasdj/music.wav")} />
     </AbsoluteFill>

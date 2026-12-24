@@ -4,6 +4,9 @@ import * as NB from "./nyebeat/NyeBeat";
 import * as X2 from "./xmas2/XmasParty";
 import * as XCD from "./xmascd/XmasCountdown";
 import * as XDJ from "./xmasdj/XmasDJ";
+import * as XTO from "./xmastree/Ornaments";
+import * as XTT from "./xmastree/TreeBuild";
+import * as XTG from "./xmastree/Gifts";
 import * as SX from "./sumees/SumeesXmas";
 import * as RL from "./reels/Reel";
 import * as SE from "./santhal/Edit";
@@ -758,6 +761,9 @@ export const RemotionRoot: React.FC = () => {
           width={1080}
           height={1920}
         />
+        <Composition id="xmas-tree-ornaments" component={XTO.Ornaments} durationInFrames={XTO.ORN_TOTAL} fps={30} width={1080} height={1920} />
+        <Composition id="xmas-tree-build" component={XTT.TreeBuild} durationInFrames={XTT.BUILD_TOTAL} fps={30} width={1080} height={1920} />
+        <Composition id="xmas-tree-gifts" component={XTG.Gifts} durationInFrames={XTG.GIFTS_TOTAL} fps={30} width={1080} height={1920} />
       </Folder>
       <Folder name="Sumees">
         <Composition

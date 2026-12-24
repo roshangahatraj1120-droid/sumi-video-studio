@@ -7,7 +7,7 @@ import { AbsoluteFill, Easing, Img, interpolate, random, staticFile, useCurrentF
 import { Audio } from "@remotion/media";
 import { loadFont } from "@remotion/fonts";
 
-loadFont({ family: "GreatVibes", url: staticFile("fonts/GreatVibes.woff2"), weight: "400" });
+loadFont({ family: "BerkshireSwash", url: staticFile("fonts/BerkshireSwash.woff2"), weight: "400" });
 loadFont({ family: "CinzelX", url: staticFile("fonts/CinzelVar.woff2"), weight: "400 900" });
 
 export const FPS = 30;
@@ -17,15 +17,15 @@ const cl = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as const;
 
 // edit timeline, mirroring the reference's structure, snapped to the music's beats
 const T_WHIP = 1.95; // badge -> whip pan down
-const T_CU1 = 2.19; // burst into DJ close-up
-const T_LEAK1 = 4.0; // light leak -> date card
-const T_FLASH1 = 6.28; // white flash -> full flyer
-const T_LEAK2 = 8.99; // -> DJ plaque card
-const T_LEAK3 = 11.27; // -> time card
-const T_LEAK4 = 13.54; // -> venue card
-const T_BURST = 15.82; // white burst -> DJ close-up 2
-const T_FLASH2 = 19.0; // -> flyer zoom-out
-const T_FLASH3 = 21.27; // -> final flyer
+const T_CU1 = 2.4; // burst into DJ close-up
+const T_LEAK1 = 3.9; // light leak -> date card
+const T_FLASH1 = 6.6; // white flash -> full flyer
+const T_LEAK2 = 8.9; // -> DJ plaque card
+const T_LEAK3 = 11.15; // -> time card
+const T_LEAK4 = 13.55; // -> venue card
+const T_BURST = 16.4; // white burst -> DJ close-up 2
+const T_FLASH2 = 19.83; // -> flyer zoom-out
+const T_FLASH3 = 21.05; // -> final flyer
 const LEAKS = [T_LEAK1, T_LEAK2, T_LEAK3, T_LEAK4];
 const WHITES = [T_FLASH1, T_BURST, T_FLASH2, T_FLASH3];
 
@@ -41,13 +41,17 @@ const cinzel = (size: number, weight = 700, spacing = 2): React.CSSProperties =>
   lineHeight: 1,
   whiteSpace: "nowrap",
 });
-const scriptStyle = (size: number): React.CSSProperties => ({
-  fontFamily: "GreatVibes",
+// bold swash display title (white first word, gold second, as in the reference)
+const scriptStyle = (size: number, gold = false): React.CSSProperties => ({
+  fontFamily: "BerkshireSwash",
   fontSize: size,
-  lineHeight: 1.15,
+  lineHeight: 1.0,
   whiteSpace: "nowrap",
   color: "transparent",
-  backgroundImage: "linear-gradient(180deg, #FFFFFF 0%, #FFF6E2 38%, #F8D58A 58%, #FFF1CF 78%, #E7B45A 100%)",
+  WebkitTextStroke: `${Math.max(1.5, size / 90)}px ${gold ? "#FFF3D0" : "#F6D58E"}`,
+  backgroundImage: gold
+    ? "linear-gradient(180deg, #FFF8E4 0%, #FBE3A8 35%, #E9B865 60%, #FFF0C8 80%, #D89A42 100%)"
+    : "linear-gradient(180deg, #FFFFFF 0%, #FFFFFF 55%, #FFF3DC 80%, #F3D9A6 100%)",
   WebkitBackgroundClip: "text",
   backgroundClip: "text",
   filter: "drop-shadow(1px 2px 0 #B77A22) drop-shadow(0 0 8px rgba(255,220,150,0.9)) drop-shadow(0 0 26px rgba(255,150,40,0.85)) drop-shadow(0 10px 16px rgba(60,0,0,0.8))",
@@ -192,8 +196,8 @@ const Plaque: React.FC<{ text: string; top: number; size?: number; style?: React
 
 const Title: React.FC<{ top: number; scale?: number; style?: React.CSSProperties }> = ({ top, scale = 1, style }) => (
   <div style={{ ...centred(top), transform: `scale(${scale})`, ...style }}>
-    <div style={{ ...scriptStyle(160), marginLeft: -160 }}>Merry</div>
-    <div style={{ ...scriptStyle(180), marginTop: -78, marginLeft: 90 }}>Christmas</div>
+    <div style={{ ...scriptStyle(150), marginLeft: -120 }}>Merry</div>
+    <div style={{ ...scriptStyle(160, true), marginTop: -26, marginLeft: 20 }}>Christmas</div>
   </div>
 );
 
@@ -300,8 +304,8 @@ const SceneBadge: React.FC<{ fr: number }> = ({ fr }) => {
       <AbsoluteFill style={{ transform: `scale(${sc})`, transformOrigin: "50% 42%" }}>
         <WreathImg fr={fr} cx={540} cy={800} pr={250} />
         <div style={{ ...centred(800 - 128) }}>
-          <div style={{ ...scriptStyle(128), marginLeft: -84 }}>Merry</div>
-          <div style={{ ...scriptStyle(104), marginTop: -52, marginLeft: 50 }}>Christmas</div>
+          <div style={{ ...scriptStyle(120), marginLeft: -40 }}>Merry</div>
+          <div style={{ ...scriptStyle(92, true), marginTop: -14, marginLeft: 10 }}>Christmas</div>
         </div>
       </AbsoluteFill>
       <Star3D x={900} y={260} size={170} fr={fr} />
@@ -325,8 +329,8 @@ const CloseUp: React.FC<{ fr: number; start: number; end: number; push?: boolean
         <DJ x={540} y={215 + djY} w={1300} />
         <BottomGarland />
         <div style={{ ...centred(1170) }}>
-          <div style={{ ...scriptStyle(210), marginLeft: -220 }}>Merry</div>
-          <div style={{ ...scriptStyle(225), marginTop: -115, marginLeft: 100 }}>Christmas</div>
+          <div style={{ ...scriptStyle(200), marginLeft: -170 }}>Merry</div>
+          <div style={{ ...scriptStyle(190, true), marginTop: -36, marginLeft: 20 }}>Christmas</div>
         </div>
         <div style={{ ...centred(1610), ...cinzel(72, 900, 16) }}>AFTER PARTY</div>
       </AbsoluteFill>
@@ -452,7 +456,7 @@ export const XmasDJ: React.FC = () => {
       <LightLeaks fr={fr} />
       <WhiteFlashes fr={fr} />
       <AbsoluteFill style={{ background: "radial-gradient(circle, #FFF8EA 0%, #FFD38A 60%, #FF9A40 100%)", opacity: endGlow }} />
-      <Audio src={staticFile("xmasdj/music.wav")} />
+      <Audio src={staticFile("xmasdj/refsong.wav")} />
     </AbsoluteFill>
   );
 };

@@ -8,7 +8,7 @@ import { Audio } from "@remotion/media";
 import { loadFont } from "@remotion/fonts";
 
 loadFont({ family: "BerkshireSwash", url: staticFile("fonts/BerkshireSwash.woff2"), weight: "400" });
-loadFont({ family: "CinzelX", url: staticFile("fonts/CinzelVar.woff2"), weight: "400 900" });
+loadFont({ family: "FrauncesX", url: staticFile("fonts/FrauncesVar.woff2"), weight: "100 900" });
 
 export const FPS = 30;
 export const XMASDJ_TOTAL = 729;
@@ -30,13 +30,15 @@ const LEAKS = [T_LEAK1, T_LEAK2, T_LEAK3, T_LEAK4];
 const WHITES = [T_FLASH1, T_BURST, T_FLASH2, T_FLASH3];
 
 // ---------------- text styles ----------------
-const goldGlow = "0 0 6px #FFE6A8, 0 0 18px #FFB347, 0 0 42px rgba(255,150,40,0.75), 0 4px 14px rgba(70,0,0,0.85)";
+// reference lettering: bold soft serif caps, tight tracking, cream with a warm glow
+const goldGlow = "0 1px 0 #E9B96A, 0 0 5px rgba(255,236,196,0.9), 0 0 16px rgba(255,176,80,0.75), 0 0 34px rgba(255,120,40,0.45), 0 4px 8px rgba(90,0,8,0.7)";
 const cinzel = (size: number, weight = 700, spacing = 2): React.CSSProperties => ({
-  fontFamily: "CinzelX",
-  fontWeight: weight,
-  fontSize: size,
-  letterSpacing: spacing,
-  color: "#FFF3D6",
+  fontFamily: "FrauncesX",
+  fontWeight: Math.max(800, weight),
+  fontVariationSettings: '"opsz" 144',
+  fontSize: size * 1.05,
+  letterSpacing: Math.min(spacing, 4) * 0.35,
+  color: "#FFF1D4",
   textShadow: goldGlow,
   lineHeight: 1,
   whiteSpace: "nowrap",

@@ -3,6 +3,7 @@ import * as NYE from "./nye/NyePromo";
 import * as NB from "./nyebeat/NyeBeat";
 import * as X2 from "./xmas2/XmasParty";
 import * as XCD from "./xmascd/XmasCountdown";
+import * as XDJ from "./xmasdj/XmasDJ";
 import * as SX from "./sumees/SumeesXmas";
 import * as RL from "./reels/Reel";
 import * as SE from "./santhal/Edit";
@@ -748,6 +749,14 @@ export const RemotionRoot: React.FC = () => {
           width={1080}
           height={1920}
           defaultProps={{ days: 3 }}
+        />
+        <Composition
+          id="xmas-dj-flyer"
+          component={XDJ.XmasDJ}
+          durationInFrames={XDJ.XMASDJ_TOTAL}
+          fps={30}
+          width={1080}
+          height={1920}
         />
       </Folder>
       <Folder name="Sumees">
